@@ -34,6 +34,18 @@ describe('Fallback Generators', () => {
     expect(resolveTaskFallback('community-message', 100, 'Delhi')).toHaveProperty('urgency', 'medium');
   });
 
+  it('forwards userPreferences profile to generateRoutine in narrate-plan fallback', () => {
+    const walkFallback = resolveTaskFallback('narrate-plan', 350, 'Delhi', {
+      aqi: 350,
+      city: 'Delhi',
+      facts: [],
+      userPreferences: { commuteMode: 'walk', hasPurifier: false, cookingFuel: 'biomass', vulnerability: 'elderly' },
+    }) as { recommendations: string[] };
+    const joined = walkFallback.recommendations.join(' ').toLowerCase();
+    expect(joined).not.toContain('vehicle windows');
+    expect(joined).not.toContain('run bedroom purifier');
+  });
+
   it('settles on rules provenance after consecutive retry failures', async () => {
     const res = await executeWithFallback({ failCount: 3, task: 'indoor-tips', aqi: 310, city: 'Delhi' });
     expect(res.provenance.source).toBe('rules');

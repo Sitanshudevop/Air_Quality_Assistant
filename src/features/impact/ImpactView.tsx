@@ -117,7 +117,8 @@ export function ImpactView({ aqi, pm25, cityName, vulnerability }: ImpactViewPro
 
   const maxHigh = Math.max(...results.map((r) => r.doseUncertaintyRangeUg[1]), 1);
   const facts = useMemo(() => buildImpactFacts(results, pm25), [results, pm25]);
-  const ai = useAiTask<ExplainImpactResult>({ task: 'explain-impact', context: { aqi: Math.round(aqi), city: cityName, facts } });
+  const userPreferences = useMemo(() => (vulnerability ? { vulnerability } : undefined), [vulnerability]);
+  const ai = useAiTask<ExplainImpactResult>({ task: 'explain-impact', context: { aqi: Math.round(aqi), city: cityName, facts, userPreferences } });
   const bestOption = results[2] ?? results[1] ?? results[0];
 
   return (

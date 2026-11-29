@@ -30,13 +30,13 @@ describe('ImpactView & ComparisonCard', () => {
   });
 
   it('opens explainability drawer, calls explain-impact AI, and passes axe audit', async () => {
-    vi.spyOn(aiService, 'getAiResponse').mockResolvedValueOnce({
+    const spy = vi.spyOn(aiService, 'getAiResponse').mockResolvedValueOnce({
       task: 'explain-impact',
       result: { explanation: 'Metro with N95 cuts exposure sharply.', healthAdvice: 'Keep windows shut.' },
       provenance: { source: 'gemini', model: 'gemini-2.5-flash', cached: false },
     });
     const user = userEvent.setup();
-    const { container } = render(<ImpactView aqi={350} pm25={200} cityName="Delhi" />);
+    const { container } = render(<ImpactView aqi={350} pm25={200} cityName="Delhi" vulnerability="elderly" />);
 
     const btns = screen.getAllByRole('button', { name: /Explainability Breakdown/i });
     await user.click(btns[0]);
@@ -46,6 +46,7 @@ describe('ImpactView & ComparisonCard', () => {
     await waitFor(() => {
       expect(screen.getByText('Metro with N95 cuts exposure sharply.')).toBeInTheDocument();
     });
+    expect(spy.mock.calls[0]?.[0]?.context?.userPreferences).toEqual({ vulnerability: 'elderly' });
     expect((await axe(container)).violations).toHaveLength(0);
   });
 

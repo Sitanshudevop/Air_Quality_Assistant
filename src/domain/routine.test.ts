@@ -88,5 +88,42 @@ describe('Routine Engine Domain Module', () => {
       expect(severeExercise?.action).toContain('indoors');
       expect(goodExercise?.action).toContain('12:30 PM');
     });
+
+    it.each([
+      { field: 'commuteMode', base: { commuteMode: 'car' }, alt: { commuteMode: 'walk' } },
+      { field: 'commuteMode (bus)', base: { commuteMode: 'car' }, alt: { commuteMode: 'bus' } },
+      { field: 'commuteMode (metro)', base: { commuteMode: 'car' }, alt: { commuteMode: 'metro' } },
+      { field: 'hasPurifier', base: { hasPurifier: false }, alt: { hasPurifier: true } },
+      { field: 'vulnerability (elderly)', base: { vulnerability: 'healthy_adult' as const }, alt: { vulnerability: 'elderly' as const } },
+      { field: 'vulnerability (pregnant)', base: { vulnerability: 'healthy_adult' as const }, alt: { vulnerability: 'pregnant' as const } },
+      { field: 'vulnerability (respiratory)', base: { vulnerability: 'healthy_adult' as const }, alt: { vulnerability: 'respiratory' as const } },
+      { field: 'cookingFuel (biomass)', base: { cookingFuel: 'lpg' as const }, alt: { cookingFuel: 'biomass' as const } },
+    ])('changes routine output when profile field $field changes', ({ base, alt }) => {
+      const r1 = generateRoutine('Severe', base);
+      const r2 = generateRoutine('Severe', alt);
+      expect(r1).not.toEqual(r2);
+    });
+
+    it('avoids car-recirculation for walkers, avoids purifier commands when hasPurifier is false, and separates biomass from LPG', () => {
+      const walkRoutine = generateRoutine('Severe', {
+        commuteMode: 'walk',
+        hasPurifier: false,
+        vulnerability: 'elderly',
+        cookingFuel: 'biomass',
+      });
+      const commute = walkRoutine.find((r) => r.timeBlock === 'commute');
+      const wake = walkRoutine.find((r) => r.timeBlock === 'wake');
+      const sleep = walkRoutine.find((r) => r.timeBlock === 'sleep');
+      const cooking = walkRoutine.find((r) => r.timeBlock === 'cooking');
+      const schoolWork = walkRoutine.find((r) => r.timeBlock === 'work_school');
+
+      expect(commute?.action.toLowerCase()).not.toContain('vehicle windows');
+      expect(commute?.action.toLowerCase()).not.toContain('recirculation');
+      expect(commute?.action).toContain('N95');
+      expect(wake?.action.toLowerCase()).not.toContain('run bedroom purifier');
+      expect(sleep?.action.toLowerCase()).not.toContain('run bedroom air purifier');
+      expect(cooking?.action.toLowerCase()).toContain('biomass');
+      expect(schoolWork?.action.toLowerCase()).toContain('senior');
+    });
   });
 });

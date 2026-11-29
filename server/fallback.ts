@@ -3,6 +3,7 @@ import { getAqiCategory } from '../src/domain/aqi.js';
 import { generateRoutine } from '../src/domain/routine.js';
 import { getIndoorRecommendations } from '../src/domain/indoor.js';
 import { buildSmartChatFallback } from '../src/domain/chatFallback.js';
+import type { UserProfile, VulnerabilityGroup } from '../src/domain/types.js';
 import type {
   AllowedTask,
   IndoorTipsResult,
@@ -85,6 +86,20 @@ export function resolveTaskFallback(
   return resolveStructuredTaskFallback(task, aqi, city, context);
 }
 
+function extractUserProfile(prefs?: Record<string, unknown>): UserProfile | undefined {
+  if (!prefs) return undefined;
+  const vuln = prefs.vulnerability;
+  const validVuln: readonly VulnerabilityGroup[] = ['healthy_adult', 'child', 'elderly', 'respiratory', 'pregnant'];
+  const fuel = prefs.cookingFuel;
+  const validFuel = fuel === 'lpg' || fuel === 'induction' || fuel === 'biomass' ? fuel : undefined;
+  return {
+    vulnerability: typeof vuln === 'string' && (validVuln as readonly string[]).includes(vuln) ? (vuln as VulnerabilityGroup) : undefined,
+    commuteMode: typeof prefs.commuteMode === 'string' ? prefs.commuteMode : undefined,
+    hasPurifier: typeof prefs.hasPurifier === 'boolean' ? prefs.hasPurifier : undefined,
+    cookingFuel: validFuel,
+  };
+}
+
 function resolveStructuredTaskFallback(
   task: AllowedTask,
   aqi: number,
@@ -94,7 +109,7 @@ function resolveStructuredTaskFallback(
   const category = getAqiCategory(aqi);
 
   if (task === 'narrate-plan') {
-    const routine = generateRoutine(category);
+    const routine = generateRoutine(category, extractUserProfile(context?.userPreferences));
     const recommendations = routine.slice(0, 4).map((item) => item.action);
     return {
       narrative: `Daily protection plan for ${city} at ${category} air quality (AQI ${aqi}).`,

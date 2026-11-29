@@ -28,6 +28,16 @@ describe('PollutantCard Component', () => {
     expect(screen.getByText('mg/m³')).toBeInTheDocument();
   });
 
+  it('renders converted CO to 2 decimals (1.45 mg/m3) and scales progress bar against mg/m3 ref', () => {
+    const { container } = render(
+      <PollutantCard values={{ pm2_5: 180, co: 1.45 }} />
+    );
+    expect(screen.getByText('1.45')).toBeInTheDocument();
+    expect(screen.getByText('mg/m³')).toBeInTheDocument();
+    const bars = container.querySelectorAll('[style*="width:"]');
+    expect(bars[4]?.getAttribute('style')).toContain('width: 36%');
+  });
+
   it('renders dashes for missing or undefined pollutant values gracefully', () => {
     render(
       <PollutantCard

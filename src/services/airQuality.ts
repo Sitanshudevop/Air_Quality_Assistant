@@ -39,6 +39,12 @@ function getPollutantAt(
   return val === null || val === undefined ? undefined : val;
 }
 
+/** Converts Open-Meteo carbon monoxide from ug/m3 to mg/m3 (rounded to 2 decimals). */
+function convertCoUgToMg(val?: number): number | undefined {
+  if (val === undefined) return undefined;
+  return Number((Math.max(0, val) / 1000).toFixed(2));
+}
+
 /** Resolves pollutant value from current reading or fallback. */
 function readPollutant(
   cur: RawAirQualityResponse['current'],
@@ -69,7 +75,7 @@ function buildHourlyPoint(
     pm10,
     no2: getPollutantAt(hourly.nitrogen_dioxide, idx),
     so2: getPollutantAt(hourly.sulphur_dioxide, idx),
-    co: getPollutantAt(hourly.carbon_monoxide, idx),
+    co: convertCoUgToMg(getPollutantAt(hourly.carbon_monoxide, idx)),
     o3: getPollutantAt(hourly.ozone, idx),
     isEstimate: true,
   };
@@ -95,7 +101,7 @@ function extractCurrentPollutants(
     pm10: readPollutant(c, 'pm10', f?.pm10),
     no2: readPollutant(c, 'nitrogen_dioxide', f?.no2),
     so2: readPollutant(c, 'sulphur_dioxide', f?.so2),
-    co: readPollutant(c, 'carbon_monoxide', f?.co),
+    co: typeof c?.carbon_monoxide === 'number' ? convertCoUgToMg(c.carbon_monoxide) : f?.co,
     o3: readPollutant(c, 'ozone', f?.o3),
   };
 }

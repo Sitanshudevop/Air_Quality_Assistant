@@ -80,6 +80,30 @@ describe('Open-Meteo Air Quality Client', () => {
     expect(data.currentAqi).toBeGreaterThan(0);
   });
 
+  it('converts Open-Meteo carbon_monoxide from ug/m3 to mg/m3 in current and hourly points', () => {
+    const payload = {
+      latitude: 28.61,
+      longitude: 77.21,
+      current: { pm2_5: 180, pm10: 250, carbon_monoxide: 1450 },
+      hourly: {
+        time: ['2026-11-28T08:00Z'],
+        pm2_5: [180],
+        pm10: [250],
+        carbon_monoxide: [1450],
+      },
+    };
+    const data = parseAirQualityResponse(payload);
+    expect(data.pollutants.co).toBe(1.45);
+    expect(data.hourly[0]?.co).toBe(1.45);
+
+    const noCurrentCo = parseAirQualityResponse({
+      latitude: 28.61,
+      longitude: 77.21,
+      hourly: { time: ['2026-11-28T08:00Z'], pm2_5: [180], carbon_monoxide: [1450] },
+    });
+    expect(noCurrentCo.pollutants.co).toBe(1.45);
+  });
+
   it('validates response schema and rejects invalid payloads', () => {
     expect(airQualitySchema.safeParse({ invalid: 'payload' }).success).toBe(false);
     const valid = {

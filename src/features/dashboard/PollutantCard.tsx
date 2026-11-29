@@ -37,7 +37,8 @@ const CRITERIA_POLLUTANTS: readonly PollutantMeta[] = [
 function PollutantItem(props: { meta: PollutantMeta; val?: number | null; showDetails: boolean }): ReactElement {
   const { meta, val, showDetails } = props;
   const isNum = typeof val === 'number' && Number.isFinite(val);
-  const displayVal = isNum ? Number(Math.max(0, val).toFixed(1)) : '—';
+  const decimals = meta.key === 'co' ? 2 : 1;
+  const displayVal = isNum ? Number(Math.max(0, val).toFixed(decimals)) : '—';
   const pct = isNum ? Math.min(100, Math.round((Math.max(0, val) / meta.maxRef) * 100)) : 0;
 
   return (

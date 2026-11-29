@@ -20,8 +20,13 @@ describe('GuidedTour Component', () => {
     expect(screen.getByText('Dual Operating Modes')).toBeInTheDocument();
 
     const nextBtn = screen.getByRole('button', { name: 'Next' });
+    nextBtn.focus();
     await user.click(nextBtn);
     expect(screen.getByText(/Step 2 of 5/i)).toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Next' }));
+    const stepBadgeRow = screen.getByText(/Step 2 of 5/i).parentElement;
+    expect(stepBadgeRow?.className).toContain('text-neutral-700');
+    expect(stepBadgeRow?.className).not.toContain('text-neutral-500');
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText(/Step 3 of 5/i)).toBeInTheDocument();

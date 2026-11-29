@@ -92,4 +92,39 @@ describe('Modal Component', () => {
     const results = await axe(container);
     expect(results.violations).toHaveLength(0);
   });
+
+  it('preserves child focus when onClose identity changes and handles Escape for top modal only', () => {
+    const outerClose = vi.fn();
+    const innerClose = vi.fn();
+    const { rerender } = render(
+      <>
+        <Modal isOpen={true} onClose={() => outerClose()} title="Outer Dialog">
+          <Button>Outer Action</Button>
+        </Modal>
+        <Modal isOpen={true} onClose={() => innerClose()} title="Inner Dialog">
+          <Button>Inner Action</Button>
+        </Modal>
+      </>
+    );
+
+    const innerBtn = screen.getByRole('button', { name: 'Inner Action' });
+    innerBtn.focus();
+    expect(document.activeElement).toBe(innerBtn);
+
+    rerender(
+      <>
+        <Modal isOpen={true} onClose={() => outerClose()} title="Outer Dialog">
+          <Button>Outer Action</Button>
+        </Modal>
+        <Modal isOpen={true} onClose={() => innerClose()} title="Inner Dialog">
+          <Button>Inner Action</Button>
+        </Modal>
+      </>
+    );
+    expect(document.activeElement).toBe(innerBtn);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(innerClose).toHaveBeenCalledTimes(1);
+    expect(outerClose).not.toHaveBeenCalled();
+  });
 });

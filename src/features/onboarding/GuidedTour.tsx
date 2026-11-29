@@ -47,7 +47,7 @@ export function GuidedTour({ isOpen, onClose, triggerRef }: GuidedTourProps): Re
       title={currentStep.title}
     >
       <div className="space-y-4">
-        <div className="flex items-center justify-between text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+        <div className="flex items-center justify-between text-xs font-semibold text-neutral-700 dark:text-neutral-300">
           <span className="uppercase tracking-wider px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800">
             {currentStep.category}
           </span>

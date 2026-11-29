@@ -1,8 +1,10 @@
 // Hook for trapping keyboard focus and managing Escape dismissal in modal dialogs.
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const activeModalStack: HTMLElement[] = [];
 
 function handleTabKey(event: KeyboardEvent, container: HTMLElement): void {
   const focusables = Array.from(
@@ -39,17 +41,24 @@ export function useFocusTrap(
   onClose: () => void,
   triggerRef?: RefObject<HTMLElement | null>
 ): void {
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
-    if (!isOpen || !containerRef.current) return;
-    const previous = triggerRef?.current ?? (document.activeElement as HTMLElement | null);
+    onCloseRef.current = onClose;
+  });
+
+  useEffect(() => {
     const container = containerRef.current;
+    if (!isOpen || !container) return;
+    const previous = triggerRef?.current ?? (document.activeElement as HTMLElement | null);
+    activeModalStack.push(container);
     const firstFocusable = container.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
     (firstFocusable ?? container).focus();
 
     const onKeyDown = (event: KeyboardEvent): void => {
+      if (activeModalStack[activeModalStack.length - 1] !== container) return;
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
       } else if (event.key === 'Tab') {
         handleTabKey(event, container);
       }
@@ -57,8 +66,10 @@ export function useFocusTrap(
 
     document.addEventListener('keydown', onKeyDown);
     return () => {
+      const idx = activeModalStack.lastIndexOf(container);
+      if (idx !== -1) activeModalStack.splice(idx, 1);
       document.removeEventListener('keydown', onKeyDown);
       previous?.focus?.();
     };
-  }, [isOpen, onClose, containerRef, triggerRef]);
+  }, [isOpen, containerRef, triggerRef]);
 }

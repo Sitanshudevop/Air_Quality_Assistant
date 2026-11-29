@@ -149,4 +149,30 @@ describe('ChatView & chatUtils', () => {
     expect(items[1]).toHaveTextContent('<script>alert(1)</script>');
     expect(document.querySelector('script')).toBeNull();
   });
+
+  it('marks Devanagari chips and message bubbles with lang="hi"', async () => {
+    vi.spyOn(aiService, 'getAiResponse').mockResolvedValueOnce({
+      task: 'chat',
+      result: {
+        reply: 'आज हवा बहुत खराब है, बाहर जाने से बचें।',
+        suggestedActions: ['क्या मुझे N95 मास्क पहनना चाहिए?', 'Check English tip'],
+      },
+      provenance: { source: 'gemini', model: 'gemini-3.5-flash-lite', cached: false },
+    });
+    const user = userEvent.setup();
+    render(<ChatView aqi={320} category="Very Poor" cityName="Delhi" />);
+
+    const hindiPromptBtn = screen.getByRole('button', { name: 'आज की हवा कैसी है?' });
+    const enPromptBtn = screen.getByRole('button', { name: 'Is it safe to open windows now?' });
+    expect(hindiPromptBtn).toHaveAttribute('lang', 'hi');
+    expect(enPromptBtn).not.toHaveAttribute('lang');
+
+    await user.click(hindiPromptBtn);
+    await waitFor(() => expect(screen.getByText('आज हवा बहुत खराब है, बाहर जाने से बचें।')).toBeInTheDocument());
+
+    const botText = screen.getByText('आज हवा बहुत खराब है, बाहर जाने से बचें।');
+    expect(botText.closest('[lang="hi"]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'क्या मुझे N95 मास्क पहनना चाहिए?' })).toHaveAttribute('lang', 'hi');
+    expect(screen.getByRole('button', { name: 'Check English tip' })).not.toHaveAttribute('lang');
+  });
 });

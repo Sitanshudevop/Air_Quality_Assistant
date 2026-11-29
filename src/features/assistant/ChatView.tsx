@@ -8,7 +8,7 @@ import { logError } from '../../utils/logger.js';
 import { Button } from '../../components/ui/Button.js';
 import { ChatMessageBubble } from './ChatMessageBubble.js';
 import { fetchChatReply } from './chatContext.js';
-import { clearChatHistory, loadChatHistory, PROMPT_SUGGESTIONS, saveChatHistory, type ChatMessage } from './chatUtils.js';
+import { clearChatHistory, detectDevanagariLang, loadChatHistory, PROMPT_SUGGESTIONS, saveChatHistory, type ChatMessage } from './chatUtils.js';
 
 /** Props for ChatView component. */
 export interface ChatViewProps {
@@ -101,7 +101,7 @@ export function ChatView({ aqi, category, cityName, pollutants, hourlyPoints, vu
       <div className="space-y-2.5">
         <ChatHeader title="Grounded Air Quality Assistant" disclaimer="Informational exposure guidance only. Not medical advice." onClear={handleClear} />
         <div className="flex flex-wrap gap-2" aria-label="Prompt suggestions">
-          {PROMPT_SUGGESTIONS.map((chip) => <Button key={chip} size="sm" variant="secondary" disabled={isLoading} onClick={() => void sendMessage(chip)}>{chip}</Button>)}
+          {PROMPT_SUGGESTIONS.map((chip) => <Button key={chip} size="sm" variant="secondary" lang={detectDevanagariLang(chip)} disabled={isLoading} onClick={() => void sendMessage(chip)}>{chip}</Button>)}
         </div>
       </div>
 

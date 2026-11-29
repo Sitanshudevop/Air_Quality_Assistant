@@ -24,7 +24,9 @@ describe('IndoorView & Subcomponents', () => {
     expect(livingTab).toHaveAttribute('aria-selected', 'true');
     livingTab.focus();
     await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('tab', { name: 'Bedroom' })).toHaveAttribute('aria-selected', 'true');
+    const bedroomTab = screen.getByRole('tab', { name: 'Bedroom' });
+    expect(bedroomTab).toHaveAttribute('aria-selected', 'true');
+    expect(document.activeElement).toBe(bedroomTab);
 
     const areaInput = screen.getByLabelText(/Room Area/i);
     fireEvent.change(areaInput, { target: { value: '99999' } });

@@ -1,7 +1,7 @@
 // Chat message bubble component displaying structured plain-text replies, provenance, and suggestions.
 import type { ReactElement } from 'react';
 import { ProvenanceBadge } from '../../components/ui/ProvenanceBadge.js';
-import type { ChatMessage } from './chatUtils.js';
+import { detectDevanagariLang, type ChatMessage } from './chatUtils.js';
 
 /** Props for ChatMessageBubble component. */
 export interface ChatMessageBubbleProps {
@@ -61,7 +61,7 @@ export function ChatMessageBubble({
       : 'self-start w-full max-w-[85%] rounded-2xl bg-[#F3F5FA] dark:bg-neutral-800 p-4 text-sm text-slate-800 dark:text-neutral-100';
 
   return (
-    <div className={`space-y-2 ${cardCls}`}>
+    <div className={`space-y-2 ${cardCls}`} lang={detectDevanagariLang(msg.text)}>
       {isUser ? <p className="whitespace-pre-wrap break-words">{msg.text}</p> : <StructuredMessageBody text={msg.text} />}
       {!isUser && msg.provenance && (
         <ProvenanceBadge
@@ -76,6 +76,7 @@ export function ChatMessageBubble({
             <button
               key={act}
               type="button"
+              lang={detectDevanagariLang(act)}
               onClick={() => onSuggestion(act)}
               className="px-3 py-1.5 min-h-[44px] sm:min-h-[28px] rounded-full text-[11px] border border-sky-500 bg-white text-sky-900 hover:bg-sky-50 dark:bg-neutral-900 dark:text-sky-200 dark:border-sky-600"
             >

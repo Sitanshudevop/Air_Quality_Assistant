@@ -41,6 +41,11 @@ export const PROMPT_SUGGESTIONS: readonly string[] = [
   'आज की हवा कैसी है?',
 ];
 
+/** Returns 'hi' when text contains Devanagari characters so screen readers switch pronunciation. */
+export function detectDevanagariLang(text: string): 'hi' | undefined {
+  return /[\u0900-\u097F]/.test(text) ? 'hi' : undefined;
+}
+
 const SAFETY_PATTERNS = [
   /\b112\b/i,
   /\b102\b/i,

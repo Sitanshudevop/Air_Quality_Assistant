@@ -1,6 +1,6 @@
 // SVG chart semantics and accessibility tests for AccessibleSvgChart.
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import { AccessibleSvgChart } from './AccessibleSvgChart.js';
 import type { HourlyAirQualityPoint } from '../../services/openMeteo.types.js';
@@ -35,5 +35,24 @@ describe('AccessibleSvgChart Component', () => {
     const { container } = render(<AccessibleSvgChart points={makeMockPoints(24)} />);
     const results = await axe(container);
     expect(results.violations).toHaveLength(0);
+  });
+
+  it('uses high-contrast axis labels and exposes a single keyboard tab stop for scrubbing points', () => {
+    const { container } = render(<AccessibleSvgChart points={makeMockPoints(12)} />);
+    const svg = screen.getByRole('img');
+    expect(svg).toHaveAttribute('tabindex', '0');
+
+    const rects = container.querySelectorAll('rect');
+    rects.forEach((r) => expect(r.getAttribute('tabindex')).toBeNull());
+
+    const axisTexts = Array.from(container.querySelectorAll('text'));
+    expect(axisTexts.length).toBeGreaterThan(0);
+    axisTexts.forEach((t) => {
+      expect(t.getAttribute('fill')).not.toBe('#94A3B8');
+      expect(t.getAttribute('class') ?? '').toContain('fill-slate-600');
+    });
+
+    fireEvent.keyDown(svg, { key: 'ArrowRight' });
+    expect(container.querySelector('[pointer-events="none"] line')).toBeInTheDocument();
   });
 });

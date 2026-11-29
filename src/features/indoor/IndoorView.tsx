@@ -132,6 +132,7 @@ export function IndoorView({ aqi, cityName, profile }: IndoorViewProps): ReactEl
     if (nextId) {
       e.preventDefault();
       setActiveTab(nextId);
+      document.getElementById(`indoor-tab-${nextId}`)?.focus();
     }
   };
 

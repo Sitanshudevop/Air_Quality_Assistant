@@ -1,5 +1,5 @@
 // Pure inline accessible SVG smooth area chart with interactive floating hover tooltip.
-import { memo, useMemo, useState, type ReactElement } from 'react';
+import { memo, useMemo, useState, type KeyboardEvent, type ReactElement } from 'react';
 import type { HourlyAirQualityPoint } from '../../services/openMeteo.types.js';
 import {
   CHART_WIDTH,
@@ -58,6 +58,15 @@ function WindowHighlights({ coords, baseY }: { coords: readonly SvgPoint[]; base
   );
 }
 
+/** Advances or clears hovered chart point index from arrow/Escape keys. */
+function getNextHoverIndex(key: string, prev: number | null, total: number): number | null | undefined {
+  if (total === 0) return undefined;
+  if (key === 'ArrowRight') return prev === null ? 0 : Math.min(total - 1, prev + 1);
+  if (key === 'ArrowLeft') return prev === null ? total - 1 : Math.max(0, prev - 1);
+  if (key === 'Escape') return null;
+  return undefined;
+}
+
 /**
  * Pure inline SVG smooth spline area chart presenting 24-48h air quality trends.
  *
@@ -80,6 +89,13 @@ export const AccessibleSvgChart = memo(function AccessibleSvgChart({ points, cla
   }, [points, baseY]);
   const activePt = hoverIdx !== null ? coords[hoverIdx] : undefined;
 
+  const handleChartKeyDown = (e: KeyboardEvent<SVGSVGElement>): void => {
+    const next = getNextHoverIndex(e.key, hoverIdx, coords.length);
+    if (next === undefined) return;
+    if (next !== null) e.preventDefault();
+    setHoverIdx(next);
+  };
+
   return (
     <div className={`relative w-full min-w-0 overflow-hidden ${className}`.trim()} onMouseLeave={() => setHoverIdx(null)}>
       <p className="sr-only" data-testid="chart-text-summary">{summary}</p>
@@ -87,10 +103,12 @@ export const AccessibleSvgChart = memo(function AccessibleSvgChart({ points, cla
 
       <svg
         role="img"
+        tabIndex={0}
+        onKeyDown={handleChartKeyDown}
         aria-labelledby="chart-title chart-desc"
         viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
         preserveAspectRatio="xMidYMid meet"
-        className="w-full h-[220px] sm:h-[280px] lg:h-[320px]"
+        className="w-full h-[220px] sm:h-[280px] lg:h-[320px] focus:outline-none focus:ring-2 focus:ring-indigo-600 rounded-xl"
       >
         <defs>
           <linearGradient id="saansAqiGrad" x1="0" y1="0" x2="0" y2="1">
@@ -104,7 +122,7 @@ export const AccessibleSvgChart = memo(function AccessibleSvgChart({ points, cla
         {GRID_LEVELS.map((g) => (
           <g key={g.aqi}>
             <line x1={PADDING.left} y1={g.y} x2={CHART_WIDTH - PADDING.right} y2={g.y} stroke="#E2E8F0" strokeDasharray="4 4" strokeWidth="1" />
-            <text x="6" y={g.y + 3} fontSize="10" fill="#94A3B8">{g.label}</text>
+            <text x="6" y={g.y + 3} fontSize="10" className="fill-slate-600 dark:fill-slate-400">{g.label}</text>
           </g>
         ))}
 
@@ -129,13 +147,12 @@ export const AccessibleSvgChart = memo(function AccessibleSvgChart({ points, cla
               height={baseY - PADDING.top}
               fill="transparent"
               onMouseEnter={() => setHoverIdx(i)}
-              onFocus={() => setHoverIdx(i)}
               onClick={() => setHoverIdx(i)}
             >
               <title>{`${c.timeLabel}: AQI ${c.aqi} (${c.category})`}</title>
             </rect>
             {i % step === 0 && (
-              <text x={c.x - 12} y={CHART_HEIGHT - 8} fontSize="10" fill="#94A3B8">{c.timeLabel}</text>
+              <text x={c.x - 12} y={CHART_HEIGHT - 8} fontSize="10" className="fill-slate-600 dark:fill-slate-400">{c.timeLabel}</text>
             )}
           </g>
         ))}

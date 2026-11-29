@@ -40,10 +40,16 @@ const EMERGENCY_PATTERNS: readonly RegExp[] = [
   /(?:saans\s+lene\s+mein\s+(?:dikkat|takleef|mushkil|pareshani)|dil\s+ka\s+daura|(?:mere\s+)?(?:seene|chhaati)\s+mein\s+dard)/i,
 ];
 
+const MED_TERMS =
+  'inhaler|tablet|syrup|steroid|antibiotic|paracetamol|ibuprofen|salbutamol|prednisone|azithromycin|montelukast|cetirizine|medication|medicine|drug|pill|capsule|injection';
+
 const MEDICAL_PATTERNS: readonly RegExp[] = [
   /(?:do\s+i|could\s+i|might\s+i|am\s+i)\s+(?:have\s+)?(?:acute\s+)?asthma/i,
   /\bdiagnos(?:e|is)\b|what\s+disease|is\s+this\s+bronchitis/i,
-  /\b(?:prescri(?:be|ption)|dosage|dose|milligrams?|mg\b|prednisone|steroid|inhaler|nebulizer|antibiotic|medication|medicine|tablet|syrup|pills?|capsules?|puffs?|drugs?)\b/i,
+  /\b(?:prescri(?:be|ption)|milligrams?|prednisone|steroid|inhaler|nebulizer|antibiotic|medication|medicine|tablet|syrup|pills?|capsules?|puffs?|drugs?|injection)\b/i,
+  /\b(?:how\s+many\s+(?:mg|milligrams?)(?!\s*\/\s*m[³3])|how\s+much\b.{0,35}\bshould\s+i\s+(?:give|take))\b/i,
+  new RegExp(`\\b(?:dos(?:e|age)|mg)(?!\\s*\\/\\s*m[³3])\\b(?=.{0,45}\\b(?:${MED_TERMS})\\b)`, 'i'),
+  new RegExp(`\\b(?:${MED_TERMS})\\b.{0,45}\\b(?:dos(?:e|age)|mg)(?!\\s*\\/\\s*m[³3])\\b`, 'i'),
   /(?:दवाई|दवा|गोली|खुराक|इनहेलर)|क्या\s+मुझे.*(?:अस्थमा|दमा|ब्रोंकाइटिस)/,
   /\b(?:dawai|dawa|goli|khurak|paracetamol|cetirizine|ibuprofen|azithromycin|montelukast|salbutamol)\b/i,
 ];

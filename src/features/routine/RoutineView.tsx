@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactElement } from 'react';
 import { generateRoutine } from '../../domain/routine.js';
 import type { AqiCategory, RoutineItem } from '../../domain/types.js';
 import type { StoredProfile } from '../../services/profile.types.js';
+import { commuteModePrefSchema } from '../../../shared/schemas.js';
 import type { NarratePlanResult } from '../../../shared/types.js';
 import { useAiTask } from '../../hooks/useAiTask.js';
 import { RoutineItemCard } from './RoutineItemCard.js';
@@ -40,6 +41,7 @@ export function RoutineView({
   );
   const facts = useMemo(() => buildRoutineFacts(aqi, category, items), [aqi, category, items]);
 
+  const commutePref = commuteModePrefSchema.safeParse(domainProfile.commuteMode);
   const ai = useAiTask<NarratePlanResult>({
     task: 'narrate-plan',
     context: {
@@ -48,7 +50,7 @@ export function RoutineView({
       facts,
       userPreferences: {
         vulnerability: domainProfile.vulnerability,
-        commuteMode: domainProfile.commuteMode ?? 'unspecified',
+        commuteMode: commutePref.success ? commutePref.data : 'unspecified',
         hasPurifier: domainProfile.hasPurifier,
         cookingFuel: domainProfile.cookingFuel,
       },

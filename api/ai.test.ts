@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { GET, OPTIONS, POST } from './ai.js';
 import type { ApiErrorResponse, AiResponse } from '../shared/types.js';
 import { defaultAiCache } from '../server/cache.js';
-import { defaultRateLimiter } from '../server/rate-limit.js';
+import { defaultRateLimiter, globalRateLimiter } from '../server/rate-limit.js';
 import { AppError } from '../src/utils/error.js';
 
 function mockGeminiJson(payload: unknown): Response {
@@ -24,6 +24,7 @@ describe('AI Proxy API Endpoint', () => {
     process.env = { ...originalEnv };
     defaultAiCache.clear();
     defaultRateLimiter.clear();
+    globalRateLimiter?.clear();
     vi.restoreAllMocks();
   });
 
@@ -103,12 +104,12 @@ describe('AI Proxy API Endpoint', () => {
 
     const payload1 = {
       task: 'indoor-tips',
-      context: { aqi: 240, city: 'Delhi', facts: ['PM2.5 spike'], pollutants: { pm25: 180 } },
+      context: { aqi: 240, city: 'Delhi', facts: ['PM2.5 spike'], pollutants: { pm2_5: 180 } },
       userText: '  Indoor advice  ',
     };
     const res1 = await POST(new Request('http://localhost/api/ai', {
       method: 'POST',
-      headers: { 'x-forwarded-for': '192.168.1.1' },
+      headers: { 'x-vercel-forwarded-for': '192.168.1.1' },
       body: JSON.stringify(payload1),
     }));
     expect(res1.status).toBe(200);
@@ -119,7 +120,7 @@ describe('AI Proxy API Endpoint', () => {
     // Normalized casing/whitespace hits cache
     const payload2 = {
       task: 'indoor-tips',
-      context: { aqi: 240, city: ' delhi ', facts: ['PM2.5 spike'], pollutants: { pm25: 180 } },
+      context: { aqi: 240, city: ' delhi ', facts: ['PM2.5 spike'], pollutants: { pm2_5: 180 } },
       userText: 'indoor advice',
     };
     const res2 = await POST(new Request('http://localhost/api/ai', {
@@ -143,7 +144,7 @@ describe('AI Proxy API Endpoint', () => {
       method: 'POST',
       body: JSON.stringify({
         task: 'indoor-tips',
-        context: { aqi: 240, city: 'Delhi', facts: ['Smog alert'], pollutants: { pm25: 180 }, userPreferences: { hasChild: true } },
+        context: { aqi: 240, city: 'Delhi', facts: ['Smog alert'], pollutants: { pm2_5: 180 }, userPreferences: { vulnerability: 'child' } },
       }),
     }));
     expect(((await res1.json()) as AiResponse).provenance.cached).toBe(false);
@@ -152,13 +153,13 @@ describe('AI Proxy API Endpoint', () => {
       method: 'POST',
       body: JSON.stringify({
         task: 'indoor-tips',
-        context: { aqi: 240, city: 'Delhi', facts: ['Smog alert'], pollutants: { pm25: 90 }, userPreferences: { hasChild: false } },
+        context: { aqi: 240, city: 'Delhi', facts: ['Smog alert'], pollutants: { pm2_5: 90 }, userPreferences: { vulnerability: 'elderly' } },
       }),
     }));
     expect(((await res2.json()) as AiResponse).provenance.cached).toBe(false);
   });
 
-  it('canonicalizes nested userPreferences keys so equivalent objects hit cache', async () => {
+  it('canonicalizes userPreferences key order so equivalent objects hit cache', async () => {
     process.env.GEMINI_API_KEY = 'valid-key';
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
       mockGeminiJson({ tips: ['Seal gaps'], urgency: 'high' })
@@ -167,14 +168,14 @@ describe('AI Proxy API Endpoint', () => {
       method: 'POST',
       body: JSON.stringify({
         task: 'indoor-tips',
-        context: { aqi: 240, city: 'Delhi', facts: [], userPreferences: { meta: { a: 1, b: 2 } } },
+        context: { aqi: 240, city: 'Delhi', facts: [], userPreferences: { vulnerability: 'child', hasPurifier: true } },
       }),
     });
     const req2 = new Request('http://localhost/api/ai', {
       method: 'POST',
       body: JSON.stringify({
         task: 'indoor-tips',
-        context: { aqi: 240, city: 'Delhi', facts: [], userPreferences: { meta: { b: 2, a: 1 } } },
+        context: { aqi: 240, city: 'Delhi', facts: [], userPreferences: { hasPurifier: true, vulnerability: 'child' } },
       }),
     });
     expect(((await (await POST(req1)).json()) as AiResponse).provenance.cached).toBe(false);

@@ -105,3 +105,25 @@ export class SlidingWindowRateLimiter {
 
 /** Default shared per-instance rate limiter. */
 export const defaultRateLimiter = new SlidingWindowRateLimiter();
+
+/** Global per-instance rate limiter capping aggregate AI calls across all IPs. */
+export const globalRateLimiter = new SlidingWindowRateLimiter(120, RATE_LIMIT_CONFIG.WINDOW_MS, 1);
+
+/** Derives trusted client identifier from Vercel headers, ignoring spoofable x-forwarded-for. */
+export function getTrustedClientId(request: Request): string {
+  const vercelIp = request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim();
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  return vercelIp || realIp || 'anonymous';
+}
+
+/**
+ * Enforces both global and per-IP sliding window limits on incoming AI requests.
+ *
+ * @param request - Incoming HTTP request.
+ * @returns True if allowed by both global and per-client limits.
+ */
+export function checkAiRateLimits(request: Request): boolean {
+  const globalRes = globalRateLimiter.check('global');
+  const clientRes = defaultRateLimiter.check(getTrustedClientId(request));
+  return globalRes.allowed && clientRes.allowed;
+}

@@ -86,7 +86,8 @@ async function parseAndGround(res: Response, req: AiRequest): Promise<unknown> {
   if (!rawText) throw new Error('Empty response candidates');
 
   const validated = TASK_SCHEMAS[req.task].parse(extractJsonPayload(rawText));
-  const extraAllowedNumbers = [req.context.aqi, ...Object.values(req.context.pollutants ?? {})];
+  const pollutantValues = Object.values(req.context.pollutants ?? {}).filter((v): v is number => typeof v === 'number');
+  const extraAllowedNumbers = [req.context.aqi, ...pollutantValues];
   const grounded = verifyNumericGrounding({
     text: extractTextForGrounding(validated),
     facts: req.context.facts,

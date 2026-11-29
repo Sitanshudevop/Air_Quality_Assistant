@@ -1,15 +1,11 @@
 // Serverless AI proxy endpoint handling safety triage, bounded payload, caching, and rate limiting.
 import { createHash } from 'node:crypto';
-import {
-  API_TIMEOUTS,
-  MAX_PAYLOAD_BYTES,
-  ERROR_MESSAGES,
-} from '../src/constants/index.js';
+import { API_TIMEOUTS, MAX_PAYLOAD_BYTES, ERROR_MESSAGES } from '../src/constants/index.js';
 import { AppError, getErrorStatusCode } from '../src/utils/error.js';
 import { aiRequestSchema } from '../shared/schemas.js';
 import type { AiRequest, AiResponse } from '../shared/types.js';
 import { defaultAiCache } from '../server/cache.js';
-import { defaultRateLimiter } from '../server/rate-limit.js';
+import { checkAiRateLimits } from '../server/rate-limit.js';
 import { executeAiTask } from '../server/gemini.js';
 import { sanitizeControlChars } from '../server/prompts.js';
 import { triageSafety, buildSafetyTaskResult } from '../server/safety.js';
@@ -19,19 +15,8 @@ import { logServerInfo, logServerError } from '../server/logger.js';
 function jsonResponse(data: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-      ...extraHeaders,
-    },
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extraHeaders },
   });
-}
-
-/** Derives client identifier from request headers. */
-function getClientId(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  const realIp = request.headers.get('x-real-ip')?.trim();
-  return forwarded || realIp || '127.0.0.1';
 }
 
 /** Recursively sorts object keys deterministically for canonical cache key hashing. */
@@ -120,11 +105,14 @@ export async function OPTIONS(): Promise<Response> { return GET(); }
 
 /** Processes safety triage, cache lookup, and upstream AI execution. */
 async function processAiRequest(req: AiRequest, signal: AbortSignal): Promise<AiResponse> {
+  const cleanCity = sanitizeControlChars(req.context.city);
   const cleanFacts = req.context.facts.map(sanitizeControlChars).filter(Boolean);
-  const cleanReq: AiRequest = { ...req, context: { ...req.context, facts: cleanFacts } };
+  const cleanReq: AiRequest = { ...req, context: { ...req.context, city: cleanCity, facts: cleanFacts } };
   const userTriage = triageSafety(cleanReq.userText);
-  const factsTriage = cleanFacts.length > 0 ? triageSafety(cleanFacts.join(' ')) : null;
-  const triage = userTriage.isBlocked ? userTriage : (factsTriage?.isInjection ? factsTriage : userTriage);
+  const prefStrings = Object.values(cleanReq.context.userPreferences ?? {}).filter((v) => typeof v === 'string').map(String);
+  const contextText = [cleanCity, ...cleanFacts, ...prefStrings].filter(Boolean).join(' ');
+  const contextTriage = contextText ? triageSafety(contextText) : null;
+  const triage = userTriage.isBlocked ? userTriage : (contextTriage?.isInjection ? contextTriage : userTriage);
   const cacheKey = buildCacheKey(cleanReq);
   const cached = defaultAiCache.get(cacheKey) as AiResponse | null;
   if (cached) return { ...cached, provenance: { ...cached.provenance, cached: true } };
@@ -164,8 +152,7 @@ export async function POST(request: Request): Promise<Response> {
   if (contentLength > MAX_PAYLOAD_BYTES) {
     return jsonResponse({ error: ERROR_MESSAGES.PAYLOAD_TOO_LARGE }, 413);
   }
-  const rate = defaultRateLimiter.check(getClientId(request));
-  if (!rate.allowed) {
+  if (!checkAiRateLimits(request)) {
     return jsonResponse({ error: ERROR_MESSAGES.RATE_LIMIT_EXCEEDED }, 429);
   }
   try {

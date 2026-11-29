@@ -13,13 +13,42 @@ export const AllowedTasks = [
 /** Zod schema for allowed task type. */
 export const taskSchema = z.enum(AllowedTasks);
 
+/** Allowed pollutant concentration keys matching Open-Meteo/domain inputs. */
+export const pollutantsSchema = z
+  .object({
+    pm2_5: z.number().finite().min(0).max(5000).optional(),
+    pm10: z.number().finite().min(0).max(5000).optional(),
+    no2: z.number().finite().min(0).max(5000).optional(),
+    so2: z.number().finite().min(0).max(5000).optional(),
+    co: z.number().finite().min(0).max(1000).optional(),
+    o3: z.number().finite().min(0).max(5000).optional(),
+  })
+  .strict()
+  .optional();
+
+/** Allowed household commute modes forwarded in AI userPreferences. */
+export const commuteModePrefSchema = z.enum([
+  'car', 'two_wheeler', 'two-wheeler', 'walk', 'bus', 'metro', 'auto', 'unspecified',
+]);
+
+/** Allowlisted user profile preferences forwarded to AI context. */
+export const userPreferencesSchema = z
+  .object({
+    vulnerability: z.enum(['healthy_adult', 'child', 'elderly', 'respiratory', 'pregnant']).optional(),
+    commuteMode: commuteModePrefSchema.optional(),
+    hasPurifier: z.boolean().optional(),
+    cookingFuel: z.enum(['lpg', 'induction', 'biomass']).optional(),
+  })
+  .strict()
+  .optional();
+
 /** Context provided to AI tasks. */
 export const contextSchema = z.object({
   aqi: z.number().int().min(0).max(1000),
-  city: z.string().min(1).max(100),
+  city: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N}\s.,'()-]+$/u),
   facts: z.array(z.string().max(300)).max(20).default([]),
-  pollutants: z.record(z.string(), z.number()).optional(),
-  userPreferences: z.record(z.string(), z.unknown()).optional(),
+  pollutants: pollutantsSchema,
+  userPreferences: userPreferencesSchema,
 });
 
 /** Request schema for AI proxy requests. */

@@ -1,5 +1,5 @@
 // Generic React hook for AI proxy tasks with AbortController, retry, and provenance.
-import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { getAiResponse } from '../services/ai.js';
 import type { AllowedTask, Provenance, TaskContext } from '../../shared/types.js';
 
@@ -65,8 +65,12 @@ export function useAiTask<TResult>({ task, context, userText, autoFetch = false 
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const mountedRef = useRef<boolean>(true);
-  const lastRef = useRef({ text: userText, ctx: context });
-  lastRef.current = { text: userText, ctx: context };
+  const contextKey = JSON.stringify(context);
+  const stableContext = useMemo(() => JSON.parse(contextKey) as TaskContext, [contextKey]);
+  const lastRef = useRef({ text: userText, ctx: stableContext });
+  useEffect(() => {
+    lastRef.current = { text: userText, ctx: stableContext };
+  }, [userText, stableContext]);
 
   const trigger = useCallback(async (text?: string, ctx?: TaskContext): Promise<void> => {
     abortRef.current?.abort();
@@ -86,9 +90,9 @@ export function useAiTask<TResult>({ task, context, userText, autoFetch = false 
 
   useEffect(() => {
     mountedRef.current = true;
-    if (autoFetch) void trigger(userText, context);
+    if (autoFetch) void trigger(userText, stableContext);
     return () => { mountedRef.current = false; abortRef.current?.abort(); };
-  }, [autoFetch, context.aqi, context.city, userText, trigger]);
+  }, [autoFetch, stableContext, userText, trigger]);
 
   return { data, provenance, isLoading, error, trigger, retry };
 }

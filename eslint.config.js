@@ -2,6 +2,7 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import jsdoc from 'eslint-plugin-jsdoc';
+import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 export default tseslint.config(
@@ -23,6 +24,7 @@ export default tseslint.config(
     files: ['**/*.{ts,tsx}'],
     plugins: {
       jsdoc,
+      'react-hooks': reactHooks,
       custom: {
         rules: {
           'header-comment': {
@@ -56,6 +58,8 @@ export default tseslint.config(
     },
     rules: {
       'custom/header-comment': 'error',
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'error',
       'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
       'max-lines-per-function': [
         'error',

@@ -62,4 +62,32 @@ describe('useAiTask Hook', () => {
     });
     expect(result.current.isLoading).toBe(false);
   });
+
+  it('refetches when serialized context changes under autoFetch without looping on identical values', async () => {
+    const spy = vi.spyOn(aiService, 'getAiResponse').mockResolvedValue({
+      task: 'indoor-tips',
+      result: { tips: ['Seal room'], urgency: 'high' },
+      provenance: { source: 'gemini', model: 'gemini-3.5-flash-lite', cached: false },
+    });
+
+    const { rerender } = renderHook(
+      ({ facts }: { facts: string[] }) =>
+        useAiTask({
+          task: 'indoor-tips',
+          context: { aqi: 250, city: 'Delhi', facts },
+          autoFetch: true,
+        }),
+      { initialProps: { facts: ['Fact A'] } }
+    );
+
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+
+    // Identical serialized content with a new object/array identity must not trigger redundant fetch
+    rerender({ facts: ['Fact A'] });
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+
+    // Changed facts under same aqi and city triggers a refetch
+    rerender({ facts: ['Fact B'] });
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(2));
+  });
 });

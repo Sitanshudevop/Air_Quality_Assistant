@@ -99,8 +99,10 @@ export function getTaskPromptConfig(task: AllowedTask): TaskPromptConfig {
  * @returns Trimmed string with control characters replaced by spaces.
  */
 export function sanitizeControlChars(text: string): string {
-  // eslint-disable-next-line no-control-regex
-  return text.replace(/[\u0000-\u001F\u007F]/g, ' ').trim();
+  return Array.from(text, (ch) => {
+    const code = ch.charCodeAt(0);
+    return code < 32 || code === 127 ? ' ' : ch;
+  }).join('').trim();
 }
 
 /**

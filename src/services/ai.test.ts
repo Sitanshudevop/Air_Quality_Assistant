@@ -97,4 +97,29 @@ describe('Client AI Service', () => {
     const res = await promise;
     expect(res.provenance.source).toBe('rules');
   });
+
+  it('logs server fallback via logger instead of console.warn and validates /api/ai-status via Zod', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        task: 'chat',
+        result: { reply: 'Rule fallback' },
+        provenance: { source: 'rules', model: 'rules-v1', cached: false, reason: 'quota' },
+      }),
+    } as Response);
+
+    const res = await getAiResponse({ task: 'chat' });
+    expect(res.provenance.source).toBe('rules');
+    expect(warnSpy).not.toHaveBeenCalled();
+    expect(infoSpy).toHaveBeenCalled();
+
+    const { checkAiStatus } = await import('./ai.js');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ configured: 'yes' }),
+    } as Response);
+    expect(await checkAiStatus()).toEqual({ configured: false });
+  });
 });

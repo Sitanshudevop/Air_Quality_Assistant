@@ -1,5 +1,6 @@
 // Cleaner air hours retrospective counter and offline-ready cache status indicator.
 import { useState, type ReactElement } from 'react';
+import { CACHE_CONFIG } from '../../constants/index.js';
 import type { HourlyAirQualityPoint } from '../../services/openMeteo.types.js';
 import { computeCleanerHours } from '../../domain/cleanerHours.js';
 
@@ -27,6 +28,7 @@ export function CleanerHoursCard({
   if (points.length === 0) return null;
 
   const res = computeCleanerHours(points, 100);
+  const ttlMinutes = Math.round(CACHE_CONFIG.TTL_MS / 60000);
 
   const handleRefresh = (): void => {
     setIsRefreshing(true);
@@ -52,7 +54,7 @@ export function CleanerHoursCard({
         <div className="flex items-center gap-2">
           {isCached && (
             <span className="text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-              ⚡ Cache Valid (1h TTL)
+              ⚡ Cache Valid ({ttlMinutes}m TTL)
             </span>
           )}
           {onRefresh && (

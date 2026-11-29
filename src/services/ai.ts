@@ -4,8 +4,9 @@ import { getAqiCategory } from '../domain/aqi.js';
 import { buildSmartChatFallback } from '../domain/chatFallback.js';
 import { getIndoorRecommendations, getVentilationRecommendation } from '../domain/indoor.js';
 import { generateRoutine } from '../domain/routine.js';
-import { aiResponseSchema } from '../../shared/schemas.js';
+import { aiResponseSchema, aiStatusSchema } from '../../shared/schemas.js';
 import type { AiResponse, AiStatusResponse, AllowedTask, TaskContext } from '../../shared/types.js';
+import { logInfo } from '../utils/logger.js';
 import { setAiCallStatus } from './aiStatus.js';
 
 /** Input options for requesting an AI-assisted task response. */
@@ -58,7 +59,7 @@ function buildClientFallback(opts: {
   userText?: string;
   reason?: string;
 }): AiResponse {
-  if (opts.reason) console.warn('[Saans AI] Falling back to rule-based mode:', opts.reason);
+  if (opts.reason) logInfo('Falling back to rule-based mode', { action: 'ai_client_fallback', error: opts.reason });
   return {
     task: opts.task,
     result: buildClientFallbackResult(opts.task, opts.context, opts.userText),
@@ -101,8 +102,8 @@ export async function checkAiStatus(signal?: AbortSignal): Promise<AiStatusRespo
       setAiCallStatus('rules');
       return { configured: false };
     }
-    const data = (await res.json()) as Partial<AiStatusResponse>;
-    const isReady = data.configured === true;
+    const parsed = aiStatusSchema.safeParse(await res.json());
+    const isReady = parsed.success && parsed.data.configured;
     setAiCallStatus(isReady ? 'live' : 'rules');
     return { configured: isReady };
   } catch {
@@ -146,7 +147,7 @@ async function requestProxyAi(input: GetAiResponseInput, context: TaskContext, s
     }
     const isGemini = parsed.data.provenance.source === 'gemini';
     setAiCallStatus(isGemini ? 'live' : 'rules');
-    if (!isGemini && parsed.data.provenance.reason) console.warn('[Saans AI] Server fallback:', parsed.data.provenance.reason);
+    if (!isGemini && parsed.data.provenance.reason) logInfo('Server fallback', { action: 'ai_server_fallback', status: parsed.data.provenance.reason });
     return parsed.data;
   } catch (err) {
     setAiCallStatus('rules');

@@ -104,3 +104,8 @@ export const aiResponseSchema = z.object({
   result: z.unknown(),
   provenance: provenanceSchema,
 });
+
+/** Response schema for GET /api/ai-status configuration probe. */
+export const aiStatusSchema = z.object({
+  configured: z.boolean(),
+});

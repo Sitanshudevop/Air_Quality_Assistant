@@ -20,7 +20,7 @@ describe('CleanerHoursCard Component', () => {
 
     expect(screen.getByText('Cleaner Air Hours (24h Retrospective)')).toBeInTheDocument();
     expect(screen.getByText(/2 of 3 evaluated hours/i)).toBeInTheDocument();
-    expect(screen.getByText(/Cache Valid \(1h TTL\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Cache Valid \(10m TTL\)/i)).toBeInTheDocument();
 
     const refreshBtn = screen.getByRole('button', { name: /Refresh now/i });
     await user.click(refreshBtn);

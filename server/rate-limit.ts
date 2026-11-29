@@ -110,7 +110,7 @@ export const defaultRateLimiter = new SlidingWindowRateLimiter();
 export const globalRateLimiter = new SlidingWindowRateLimiter(120, RATE_LIMIT_CONFIG.WINDOW_MS, 1);
 
 /** Derives trusted client identifier from Vercel headers, ignoring spoofable x-forwarded-for. */
-export function getTrustedClientId(request: Request): string {
+function getTrustedClientId(request: Request): string {
   const vercelIp = request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim();
   const realIp = request.headers.get('x-real-ip')?.trim();
   return vercelIp || realIp || 'anonymous';

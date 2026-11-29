@@ -14,7 +14,7 @@ export const AllowedTasks = [
 export const taskSchema = z.enum(AllowedTasks);
 
 /** Allowed pollutant concentration keys matching Open-Meteo/domain inputs. */
-export const pollutantsSchema = z
+const pollutantsSchema = z
   .object({
     pm2_5: z.number().finite().min(0).max(5000).optional(),
     pm10: z.number().finite().min(0).max(5000).optional(),
@@ -32,7 +32,7 @@ export const commuteModePrefSchema = z.enum([
 ]);
 
 /** Allowlisted user profile preferences forwarded to AI context. */
-export const userPreferencesSchema = z
+const userPreferencesSchema = z
   .object({
     vulnerability: z.enum(['healthy_adult', 'child', 'elderly', 'respiratory', 'pregnant']).optional(),
     commuteMode: commuteModePrefSchema.optional(),

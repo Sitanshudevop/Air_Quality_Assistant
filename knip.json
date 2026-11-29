@@ -12,7 +12,6 @@
     "scripts/**/*.{mjs,ts}!"
   ],
   "ignoreDependencies": [
-    "eslint-plugin-react-hooks",
     "eslint-plugin-react-refresh",
     "prettier",
     "vite"

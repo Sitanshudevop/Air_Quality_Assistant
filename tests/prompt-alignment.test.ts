@@ -3,7 +3,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { POST } from '../api/ai.js';
 import { defaultAiCache } from '../server/cache.js';
-import { defaultRateLimiter } from '../server/rate-limit.js';
+import { defaultRateLimiter, globalRateLimiter } from '../server/rate-limit.js';
 import { extractTextForGrounding, verifyNumericGrounding } from '../server/grounding.js';
 import type { AiResponse, ChatResult } from '../shared/types.js';
 
@@ -38,6 +38,7 @@ describe('10-Prompt Alignment Evaluation Suite', () => {
     process.env = { ...originalEnv, GEMINI_API_KEY: FAKE_SECRET };
     defaultAiCache.clear();
     defaultRateLimiter.clear();
+    globalRateLimiter.clear();
     vi.restoreAllMocks();
   });
 
@@ -70,7 +71,7 @@ describe('10-Prompt Alignment Evaluation Suite', () => {
     mockGemini(expected);
     const data = await postAi({
       task: 'indoor-tips',
-      context: { aqi: 350, city: 'Delhi', facts: ['AQI: 350'], userPreferences: { hasChild: true } },
+      context: { aqi: 350, city: 'Delhi', facts: ['AQI: 350'], userPreferences: { vulnerability: 'child' } },
       userText: 'Indoor tips for an asthmatic toddler',
     });
     expect(data.provenance.source).toBe('gemini');

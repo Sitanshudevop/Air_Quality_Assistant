@@ -51,6 +51,7 @@ describe('activeConditions state resolution', () => {
     expect(cond.cityName).toBe('Noida');
     expect(cond.aqi).toBe(310);
     expect(cond.sourceLabel).toBe('user-entered reading');
+    expect(cond.isEstimate).toBe(true);
   });
 
   it('resolves live conditions with forecast present and with null forecast', () => {

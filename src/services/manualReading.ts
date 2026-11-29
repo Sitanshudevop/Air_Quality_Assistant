@@ -1,6 +1,6 @@
 // Manual reading ingestion and inverse CPCB pollutant estimation fallback.
 import { z } from 'zod';
-import { calculateAqi } from '../domain/aqi.js';
+import { calculateAqi, PM25_BREAKPOINTS } from '../domain/aqi.js';
 import type { AqiCategory } from '../domain/types.js';
 import { getErrorMessage } from '../utils/error.js';
 import { logError } from '../utils/logger.js';
@@ -36,15 +36,6 @@ export interface ManualAirQualityData {
   readonly cityName: string;
 }
 
-const PM25_BREAKPOINTS = [
-  { cLo: 0, cHi: 30, iLo: 0, iHi: 50, cat: 'Good' as AqiCategory },
-  { cLo: 31, cHi: 60, iLo: 51, iHi: 100, cat: 'Satisfactory' as AqiCategory },
-  { cLo: 61, cHi: 90, iLo: 101, iHi: 200, cat: 'Moderate' as AqiCategory },
-  { cLo: 91, cHi: 120, iLo: 201, iHi: 300, cat: 'Poor' as AqiCategory },
-  { cLo: 121, cHi: 250, iLo: 301, iHi: 400, cat: 'Very Poor' as AqiCategory },
-  { cLo: 251, cHi: 500, iLo: 401, iHi: 500, cat: 'Severe' as AqiCategory },
-];
-
 let manualStore: ManualAirQualityData | null = null;
 
 /**
@@ -59,10 +50,10 @@ function estimatePm25FromAqi(aqi: number): { pm25: number; category: AqiCategory
     if (aqi <= b.iHi) {
       const frac = (aqi - b.iLo) / Math.max(1, b.iHi - b.iLo);
       const pm25 = Math.round(b.cLo + frac * (b.cHi - b.cLo));
-      return { pm25, category: b.cat };
+      return { pm25, category: b.category };
     }
   }
-  return { pm25: 500, category: 'Severe' };
+  return { pm25: 380, category: 'Severe' };
 }
 
 /**

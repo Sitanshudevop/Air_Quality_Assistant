@@ -63,7 +63,7 @@ function buildManualConditions(m: ManualAirQualityData): ActiveConditions {
     sourceLabel: m.sourceLabel,
     pm25: m.pm25,
     timestamp: m.enteredAt || undefined,
-    isEstimate: false,
+    isEstimate: m.isEstimate,
   };
 }
 

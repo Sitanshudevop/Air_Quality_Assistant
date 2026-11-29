@@ -1,5 +1,6 @@
 // Unit tests for manual purifier/app reading fallback and inverse estimation.
 import { describe, it, expect, beforeEach } from 'vitest';
+import { calculateAqi } from '../domain/aqi.js';
 import {
   clearManualReading,
   createManualReading,
@@ -41,7 +42,7 @@ describe('Manual Reading Entry Fallback', () => {
     const reading = createManualReading({ aqi: 1500 });
     expect(reading.aqi).toBe(500);
     expect(reading.category).toBe('Severe');
-    expect(reading.pm25).toBe(500);
+    expect(reading.pm25).toBe(380);
   });
 
   it('handles non-numeric or malformed string payloads safely', () => {
@@ -110,5 +111,15 @@ describe('Manual Reading Entry Fallback', () => {
     );
     expect(getManualReading()).toBeNull();
     expect(window.sessionStorage.getItem('saans_manual_reading')).toBeNull();
+  });
+
+  it('round-trips CPCB PM2.5 inverse estimation accurately including Severe AQI 450', () => {
+    const r450 = createManualReading({ aqi: 450 });
+    expect(Math.abs(calculateAqi(r450.pm25).aqi - 450)).toBeLessThanOrEqual(1);
+
+    for (let aqi = 0; aqi <= 500; aqi += 25) {
+      const r = createManualReading({ aqi });
+      expect(Math.abs(calculateAqi(r.pm25).aqi - aqi)).toBeLessThanOrEqual(2);
+    }
   });
 });

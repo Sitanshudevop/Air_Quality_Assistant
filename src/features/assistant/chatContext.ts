@@ -6,11 +6,12 @@ import { getVentilationRecommendation } from '../../domain/indoor.js';
 import type { HourlyAirQualityPoint } from '../../services/openMeteo.types.js';
 import type { PollutantValues } from '../dashboard/PollutantCard.js';
 import { findActivityWindows } from '../outlook/outlookUtils.js';
+import { chatOutputSchema } from '../../../shared/schemas.js';
 import type { ChatResult } from '../../../shared/types.js';
 import { detectSafetyResponse, type ChatMessage } from './chatUtils.js';
 
 /** Options for requesting a grounded assistant reply. */
-export interface FetchChatReplyOptions {
+interface FetchChatReplyOptions {
   readonly aqi: number;
   readonly category: AqiCategory;
   readonly cityName: string;
@@ -128,7 +129,8 @@ export async function fetchChatReply(opts: FetchChatReplyOptions): Promise<ChatM
     userText,
     signal,
   });
-  const result = res.result as ChatResult;
+  const parsed = chatOutputSchema.safeParse(res.result);
+  const result: ChatResult | undefined = parsed.success ? parsed.data : undefined;
   const replyText = result?.reply ?? `Current AQI in ${cityName} is ${Math.round(aqi)} (${category}).`;
   return {
     id: `a-${Date.now()}`,

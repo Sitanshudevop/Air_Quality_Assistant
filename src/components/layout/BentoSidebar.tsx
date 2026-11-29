@@ -9,7 +9,7 @@ import { FEATURE_TABS } from './FeatureTabs.js';
 import { SaansLogo } from '../ui/SaansLogo.js';
 
 /** Props for BentoSidebar component. */
-export interface BentoSidebarProps {
+interface BentoSidebarProps {
   readonly activeTab: FeatureTabId;
   readonly onSelectTab: (tab: FeatureTabId) => void;
   readonly isDark: boolean;
@@ -53,7 +53,6 @@ function NavItem(props: { tab: FeatureTabId; isActive: boolean; onSelect: () => 
       }}
       aria-current={props.isActive ? 'page' : undefined}
       aria-label={TAB_LABELS[props.tab]}
-      title={TAB_LABELS[props.tab]}
       className="group/btn flex items-center gap-3 w-full rounded-2xl text-left hover:bg-slate-100/80 dark:hover:bg-neutral-800/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20"
     >
       <span className={`w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-2xl transition-colors ${iconCls}`}>
@@ -75,7 +74,6 @@ function UtilButton(props: { icon: ReactElement; label: string; ariaLabel: strin
         props.onClick();
       }}
       aria-label={props.ariaLabel}
-      title={props.label}
       className="flex items-center gap-3 w-full rounded-2xl text-left text-neutral-500 hover:text-bento-ink hover:bg-slate-100/80 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-neutral-800/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20"
     >
       <span className="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-2xl">{props.icon}</span>

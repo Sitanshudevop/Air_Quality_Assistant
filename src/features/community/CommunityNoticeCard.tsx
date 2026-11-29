@@ -7,8 +7,10 @@ import {
   COMMUNITY_TEMPLATE_DEFAULTS,
   type CommunityTemplateId,
 } from '../../utils/deepLink.js';
+import { communityMessageOutputSchema } from '../../../shared/schemas.js';
 import type { CommunityMessageResult } from '../../../shared/types.js';
 import { useAiTask } from '../../hooks/useAiTask.js';
+import { BentoCard } from '../../components/ui/BentoCard.js';
 import { ProvenanceBadge } from '../../components/ui/ProvenanceBadge.js';
 import { Button } from '../../components/ui/Button.js';
 import {
@@ -19,7 +21,7 @@ import {
 } from './communityData.js';
 
 /** Props for CommunityNoticeCard component. */
-export interface CommunityNoticeCardProps {
+interface CommunityNoticeCardProps {
   readonly cityName: string;
   readonly aqi: number;
   readonly category: AqiCategory;
@@ -83,6 +85,7 @@ export function CommunityNoticeCard({ cityName, aqi, category, template, persona
 
   const ai = useAiTask<CommunityMessageResult>({
     task: 'community-message',
+    schema: communityMessageOutputSchema,
     context: { aqi: Math.round(aqi), city: cityName, facts: [`AQI is ${Math.round(aqi)} (${category})`, `Community: ${safeSociety || 'Local RWA'}`] },
     userText: `Draft a WhatsApp notice for ${safeSociety || 'our community'}. Emergency contact: ${safePhone}.`,
   });
@@ -93,7 +96,7 @@ export function CommunityNoticeCard({ cityName, aqi, category, template, persona
   const noticeText = formatWhatsAppNotice(rawNotice);
 
   return (
-    <div className="p-4 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 space-y-3">
+    <BentoCard className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-bold">WhatsApp &amp; Notice Board Circular</h3>
         <div className="flex flex-wrap items-center gap-2">
@@ -129,6 +132,6 @@ export function CommunityNoticeCard({ cityName, aqi, category, template, persona
       </div>
 
       {copyStatus && <p role="status" aria-live="polite" className="text-xs font-medium text-sky-800 dark:text-sky-300">{copyStatus}</p>}
-    </div>
+    </BentoCard>
   );
 }

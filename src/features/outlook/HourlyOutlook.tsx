@@ -7,7 +7,7 @@ import { OutlookDataTable } from './OutlookDataTable.js';
 import { findActivityWindows, getOutlookSummary } from './outlookUtils.js';
 
 /** Props for HourlyOutlook component. */
-export interface HourlyOutlookProps {
+interface HourlyOutlookProps {
   points?: readonly HourlyAirQualityPoint[];
   className?: string;
 }

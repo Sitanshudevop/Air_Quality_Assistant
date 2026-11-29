@@ -6,7 +6,7 @@ import type { HourlyAirQualityPoint } from '../../services/openMeteo.types.js';
 import { generateMorningBriefing, type MorningBriefing } from '../../domain/morningBriefing.js';
 
 /** Props for MorningBriefingCard component. */
-export interface MorningBriefingCardProps {
+interface MorningBriefingCardProps {
   readonly cityName?: string;
   readonly aqi?: number;
   readonly category?: AqiCategory;

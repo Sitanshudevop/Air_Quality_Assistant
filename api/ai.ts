@@ -114,7 +114,7 @@ async function processAiRequest(req: AiRequest, signal: AbortSignal): Promise<Ai
   const contextTriage = contextText ? triageSafety(contextText) : null;
   const triage = userTriage.isBlocked ? userTriage : (contextTriage?.isInjection ? contextTriage : userTriage);
   const cacheKey = buildCacheKey(cleanReq);
-  const cached = defaultAiCache.get(cacheKey) as AiResponse | null;
+  const cached = defaultAiCache.get(cacheKey);
   if (cached) return { ...cached, provenance: { ...cached.provenance, cached: true } };
 
   if (triage.isBlocked) {

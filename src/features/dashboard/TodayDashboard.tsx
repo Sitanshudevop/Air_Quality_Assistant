@@ -15,15 +15,24 @@ import { BenchmarkComparison } from './BenchmarkComparison.js';
 import { WeatherMixingFactors } from './WeatherMixingFactors.js';
 import type { HourlyAirQualityPoint, WeatherFactors } from '../../services/openMeteo.types.js';
 
+/** Grouped action callbacks for TodayDashboard empty/error/cache states. */
+interface TodayDashboardActions {
+  readonly onFocusSearch?: () => void;
+  readonly onUseLocation?: () => void;
+  readonly onManualReading?: () => void;
+  readonly onLaunchDemo?: () => void;
+  readonly onRetry?: () => void;
+  readonly onRefreshCache?: () => void;
+}
+
 /** Props for TodayDashboard component. */
-export interface TodayDashboardProps {
+interface TodayDashboardProps {
   status?: DataStatus; origin?: DataOrigin; cityName?: string;
   aqi?: number; category?: AqiCategory; dominantPollutant?: string;
   isEstimate?: boolean; pollutants?: PollutantValues; weatherFactors?: Partial<WeatherFactors>;
   sourceLabel?: string; timestamp?: string; errorMessage?: string; className?: string;
   vulnerability?: VulnerabilityGroup; hourlyPoints?: readonly HourlyAirQualityPoint[];
-  onFocusSearch?: () => void; onUseLocation?: () => void; onManualReading?: () => void;
-  onLaunchDemo?: () => void; onRetry?: () => void; onRefreshCache?: () => void;
+  actions?: TodayDashboardActions;
 }
 
 function DashboardMetrics(props: {
@@ -81,7 +90,7 @@ function DashboardContent(props: TodayDashboardProps): ReactElement {
         vulnerability={props.vulnerability}
         points={props.hourlyPoints}
       />
-      <CleanerHoursCard points={props.hourlyPoints} onRefresh={props.onRefreshCache} />
+      <CleanerHoursCard points={props.hourlyPoints} onRefresh={props.actions?.onRefreshCache} />
       <DashboardMetrics
         pollutants={props.pollutants}
         weatherFactors={props.weatherFactors}
@@ -100,6 +109,7 @@ function DashboardContent(props: TodayDashboardProps): ReactElement {
  */
 export function TodayDashboard(props: TodayDashboardProps): ReactElement {
   const currentStatus = props.status ?? (props.aqi !== undefined ? 'ready' : 'empty');
+  const acts = props.actions ?? {};
 
   if (currentStatus === 'loading') {
     return <DataSkeleton className={props.className} />;
@@ -108,8 +118,8 @@ export function TodayDashboard(props: TodayDashboardProps): ReactElement {
     return (
       <DataErrorState
         message={props.errorMessage}
-        onRetry={props.onRetry}
-        onManualReading={props.onManualReading}
+        onRetry={acts.onRetry}
+        onManualReading={acts.onManualReading}
         className={props.className}
       />
     );
@@ -117,10 +127,10 @@ export function TodayDashboard(props: TodayDashboardProps): ReactElement {
   if (currentStatus === 'empty' || props.aqi === undefined) {
     return (
       <DataEmptyState
-        onFocusSearch={props.onFocusSearch}
-        onUseLocation={props.onUseLocation}
-        onManualReading={props.onManualReading}
-        onLaunchDemo={props.onLaunchDemo}
+        onFocusSearch={acts.onFocusSearch}
+        onUseLocation={acts.onUseLocation}
+        onManualReading={acts.onManualReading}
+        onLaunchDemo={acts.onLaunchDemo}
         className={props.className}
       />
     );

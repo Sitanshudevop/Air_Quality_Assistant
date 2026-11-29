@@ -2,7 +2,7 @@
 import type { AiRequest, AllowedTask } from '../shared/types.js';
 
 /** Task prompt configuration sent only from server to Gemini. */
-export interface TaskPromptConfig {
+interface TaskPromptConfig {
   readonly systemInstruction: string;
   readonly responseSchema: Record<string, unknown>;
 }

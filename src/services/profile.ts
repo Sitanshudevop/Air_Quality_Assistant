@@ -11,7 +11,6 @@ import {
 } from './profile.types.js';
 
 export { DEFAULT_PROFILE, PROFILE_SCHEMA_VERSION, PROFILE_STORAGE_KEY, profileSchema };
-export type { StoredProfile };
 
 let inMemoryProfile: StoredProfile | null = null;
 

@@ -2,7 +2,7 @@
 import type { ReactElement } from 'react';
 
 /** Props for SaansLogo component. */
-export interface SaansLogoProps {
+interface SaansLogoProps {
   readonly className?: string;
 }
 

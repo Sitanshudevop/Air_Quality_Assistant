@@ -40,7 +40,7 @@ export const DEMO_PERSONAS: Readonly<Record<DemoPersonaId, DemoPersona>> = deepF
  * @returns Deep frozen DemoPersona object.
  */
 export function getPersona(personaId: string): DemoPersona {
-  const normalized = personaId.toLowerCase().trim() as DemoPersonaId;
-  const persona = DEMO_PERSONAS[normalized] ?? DEMO_PERSONAS.toddler_grandparent;
+  const normalized = personaId.toLowerCase().trim();
+  const persona = Object.values(DEMO_PERSONAS).find((p) => p.id === normalized) ?? DEMO_PERSONAS.toddler_grandparent;
   return { ...persona, vulnerabilities: [...persona.vulnerabilities] };
 }

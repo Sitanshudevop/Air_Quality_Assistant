@@ -1,39 +1,33 @@
-// Chaos tests for mode, tour storage keys and full clearProfile() application reset.
+// Chaos tests for mode storage keys and full clearProfile() application reset.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { APP_LOCAL_STORAGE_KEYS } from '../constants/index.js';
 import { loadModePreference, MODE_STORAGE_KEY } from '../state/mode.js';
-import { isTourCompleted, resetTourCompleted, skipTour } from '../features/onboarding/tour-steps.js';
 import { fetchAirQuality, clearAirQualityCache } from './airQuality.js';
 import { fetchForecast, clearForecastCache } from './forecast.js';
 import { searchLocations, clearGeocodingCache } from './geocoding.js';
 import { createManualReading, getManualReading, saveManualReading } from './manualReading.js';
 import { clearProfile, getProfile, saveProfile } from './profile.js';
 
-describe('Mode, Tour Chaos & Full clearProfile() Purge', () => {
+describe('Mode Chaos & Full clearProfile() Purge', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     clearProfile();
     window.localStorage.clear();
     window.sessionStorage.clear();
-    resetTourCompleted();
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('recovers safely from tampered operating mode and tour keys', () => {
+  it('recovers safely from tampered operating mode keys', () => {
     for (const badMode of ['admin', '{"__proto__":1}', '', 'DEMO']) {
       window.localStorage.setItem(MODE_STORAGE_KEY, badMode);
       expect(loadModePreference()).toBe('live');
     }
-    for (const badTour of ['false', '1', '{}', '{"__proto__":1}']) {
-      window.localStorage.setItem('saans_tour_completed', badTour);
-      expect(isTourCompleted()).toBe(false);
-    }
   });
 
-  it('handles localStorage getItem/setItem throws gracefully across mode and tour helpers', () => {
+  it('handles localStorage getItem/setItem throws gracefully across mode helpers', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('Blocked');
     });
@@ -41,13 +35,11 @@ describe('Mode, Tour Chaos & Full clearProfile() Purge', () => {
       throw new Error('QuotaExceeded');
     });
     expect(loadModePreference()).toBe('live');
-    expect(() => skipTour()).not.toThrow();
-    expect(isTourCompleted()).toBe(true);
   });
 
-  it('purges all localStorage keys, sessionStorage, tour memory, and L1 caches on clearProfile()', async () => {
+  it('purges all localStorage keys, sessionStorage, and L1 caches on clearProfile()', async () => {
     saveProfile({ cityName: 'Lucknow' });
-    skipTour();
+    window.localStorage.setItem('saans_tour_completed', 'true');
     window.localStorage.setItem(MODE_STORAGE_KEY, 'live');
     window.localStorage.setItem('saans_chat_history_v1', '[]');
     saveManualReading(createManualReading({ aqi: 210, cityName: 'Lucknow' }));
@@ -77,7 +69,7 @@ describe('Mode, Tour Chaos & Full clearProfile() Purge', () => {
       expect(window.localStorage.getItem(key)).toBeNull();
     }
     expect(window.sessionStorage.length).toBe(0);
-    expect(isTourCompleted()).toBe(false);
+    expect(window.localStorage.getItem('saans_tour_completed')).toBeNull();
     expect(getManualReading()).toBeNull();
     expect(getProfile().cityName).toBe('Delhi');
 

@@ -1,6 +1,6 @@
 // Unit, integration, landmark, and accessibility tests for App component.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import { App } from './App.js';
@@ -138,7 +138,10 @@ describe('App Component', () => {
       json: async () => ({ configured: true }),
     } as Response);
 
-    const { container } = render(<App />);
+    let container!: HTMLElement;
+    await act(async () => {
+      ({ container } = render(<App />));
+    });
     await waitFor(() => {
       expect(screen.getByTestId('ai-status')).toHaveTextContent('AI: live');
       expect(screen.getByRole('heading', { name: /Next 24-48h Hourly Outlook/i })).toBeInTheDocument();

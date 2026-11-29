@@ -4,7 +4,7 @@ import { Wind, LocateFixed, Search } from 'lucide-react';
 import { Button } from './Button.js';
 
 /** Props for DataEmptyState component. */
-export interface DataEmptyStateProps {
+interface DataEmptyStateProps {
   readonly onFocusSearch?: () => void;
   readonly onUseLocation?: () => void;
   readonly onManualReading?: () => void;

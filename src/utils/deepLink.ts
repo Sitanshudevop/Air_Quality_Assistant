@@ -7,7 +7,7 @@ import type { OperatingMode } from '../state/mode.js';
 export type CommunityTemplateId = 'rwa' | 'school' | 'clinic';
 
 /** Parsed and validated deep-link state from URL query parameters. */
-export interface DeepLinkState {
+interface DeepLinkState {
   readonly tab?: FeatureTabId;
   readonly persona?: DemoPersonaId;
   readonly template?: CommunityTemplateId;

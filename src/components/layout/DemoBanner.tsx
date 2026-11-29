@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { DEMO_BANNER_TEXT } from '../../state/mode.js';
 
 /** Props for DemoBanner component. */
-export interface DemoBannerProps {
+interface DemoBannerProps {
   isDemo: boolean;
 }
 

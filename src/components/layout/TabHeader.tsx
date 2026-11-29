@@ -2,7 +2,7 @@
 import type { ReactElement } from 'react';
 
 /** Props for TabHeader component. */
-export interface TabHeaderProps {
+interface TabHeaderProps {
   readonly breadcrumbCurrent: string;
   readonly title: string;
   readonly subtitle: string;

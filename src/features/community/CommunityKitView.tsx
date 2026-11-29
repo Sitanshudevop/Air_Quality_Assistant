@@ -3,11 +3,12 @@ import type { ReactElement } from 'react';
 import type { AqiCategory } from '../../domain/types.js';
 import type { DemoPersonaId } from '../../constants/demo/types.js';
 import type { CommunityTemplateId } from '../../utils/deepLink.js';
+import { BentoCard } from '../../components/ui/BentoCard.js';
 import { COMMUNITY_ACTIONS_BY_BAND } from './communityData.js';
 import { CommunityNoticeCard } from './CommunityNoticeCard.js';
 
 /** Props for CommunityKitView component. */
-export interface CommunityKitViewProps {
+interface CommunityKitViewProps {
   readonly aqi: number;
   readonly category: AqiCategory;
   readonly cityName: string;
@@ -48,14 +49,14 @@ export function CommunityKitView({
         </p>
       </div>
 
-      <div className="p-4 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 space-y-2">
+      <BentoCard className="space-y-2">
         <h3 className="text-sm font-bold">Checklist for {category} Band</h3>
         <ul className="list-disc list-inside text-xs text-neutral-700 dark:text-neutral-300 space-y-1.5">
           {actions.map((action) => (
             <li key={action}>{action}</li>
           ))}
         </ul>
-      </div>
+      </BentoCard>
 
       <CommunityNoticeCard cityName={cityName} aqi={aqi} category={category} template={template} persona={persona} />
     </section>

@@ -8,7 +8,7 @@ import { Button } from '../ui/Button.js';
 import { executeCoordsFetch, executeLocationSearch } from './liveLocationHelpers.js';
 
 /** Props for LiveLocationControls component. */
-export interface LiveLocationControlsProps {
+interface LiveLocationControlsProps {
   readonly onLiveData: (aq: AirQualityData, fc: ForecastData | null, label: string) => void;
   readonly onManualReading: (reading: ManualAirQualityData) => void;
 }

@@ -1,14 +1,11 @@
 // Side-by-side benchmark comparison against WHO 2021 and Indian NAAQS standards.
 import { memo, type ReactElement } from 'react';
-import {
-  INDIAN_NAAQS_24H,
-  WHO_2021_24H,
-  calculateBenchmarkRatio,
-} from './benchmarkConstants.js';
+import { AIR_STANDARDS } from '../../constants/standards.js';
+import { calculateBenchmarkRatio } from './benchmarkConstants.js';
 import type { PollutantValues } from './PollutantCard.js';
 
 /** Props for BenchmarkComparison component. */
-export interface BenchmarkComparisonProps {
+interface BenchmarkComparisonProps {
   values: PollutantValues;
   className?: string;
 }
@@ -86,14 +83,14 @@ export const BenchmarkComparison = memo(function BenchmarkComparison({ values, c
           <BenchmarkRow
             label="PM2.5 (Fine Particles)"
             observed={values.pm2_5}
-            whoLimit={WHO_2021_24H.pm2_5}
-            naaqsLimit={INDIAN_NAAQS_24H.pm2_5}
+            whoLimit={AIR_STANDARDS.who.pm2_5}
+            naaqsLimit={AIR_STANDARDS.naaqs.pm2_5}
           />
           <BenchmarkRow
             label="PM10 (Coarse Particles)"
             observed={values.pm10}
-            whoLimit={WHO_2021_24H.pm10}
-            naaqsLimit={INDIAN_NAAQS_24H.pm10}
+            whoLimit={AIR_STANDARDS.who.pm10}
+            naaqsLimit={AIR_STANDARDS.naaqs.pm10}
           />
         </div>
       </details>

@@ -1,10 +1,12 @@
 // Indoor air quality hacks view with WAI-ARIA room tabs, CADR, timer, CR-box, myths, and AI tips.
 import { useMemo, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { getIndoorRecommendations } from '../../domain/indoor.js';
+import { indoorTipsOutputSchema } from '../../../shared/schemas.js';
 import type { IndoorTipsResult, Provenance } from '../../../shared/types.js';
 import type { StoredProfile } from '../../services/profile.types.js';
 import { useAiTask } from '../../hooks/useAiTask.js';
 import { mapStoredProfileToDomain } from '../routine/routineUtils.js';
+import { BentoCard } from '../../components/ui/BentoCard.js';
 import { ProvenanceBadge } from '../../components/ui/ProvenanceBadge.js';
 import { CadrCalculator } from './CadrCalculator.js';
 import { CorsiRosenthalGuide } from './CorsiRosenthalGuide.js';
@@ -13,7 +15,7 @@ import { MythBusterCards } from './MythBusterCards.js';
 import { VentilationTimer } from './VentilationTimer.js';
 
 /** Props for IndoorView component. */
-export interface IndoorViewProps {
+interface IndoorViewProps {
   readonly aqi: number;
   readonly cityName: string;
   readonly profile?: Partial<StoredProfile>;
@@ -39,7 +41,7 @@ function IndoorAiTipsCard(props: {
   onTrigger: () => void;
 }): ReactElement {
   return (
-    <div aria-live="polite" aria-busy={props.isLoading} className="p-4 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50/40 dark:bg-sky-950/30 space-y-2.5">
+    <BentoCard variant="accent" aria-live="polite" aria-busy={props.isLoading} className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-bold">AI Room Tips ({props.roomLabel})</h3>
         <div className="flex flex-wrap items-center gap-2">
@@ -51,7 +53,7 @@ function IndoorAiTipsCard(props: {
           <li key={tip}>{tip}</li>
         ))}
       </ul>
-    </div>
+    </BentoCard>
   );
 }
 
@@ -111,6 +113,7 @@ export function IndoorView({ aqi, cityName, profile }: IndoorViewProps): ReactEl
 
   const ai = useAiTask<IndoorTipsResult>({
     task: 'indoor-tips',
+    schema: indoorTipsOutputSchema,
     context: {
       aqi: Math.round(aqi),
       city: cityName,
@@ -142,7 +145,7 @@ export function IndoorView({ aqi, cityName, profile }: IndoorViewProps): ReactEl
 
       <IndoorRoomTabs activeRoomId={activeRoom.id} onSelect={setActiveTab} onKeyDown={handleKeyDown} />
 
-      <div id={`indoor-panel-${activeRoom.id}`} role="tabpanel" aria-labelledby={`indoor-tab-${activeRoom.id}`} className="p-4 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 space-y-3">
+      <BentoCard id={`indoor-panel-${activeRoom.id}`} role="tabpanel" aria-labelledby={`indoor-tab-${activeRoom.id}`} className="space-y-3">
         <p className="text-xs text-neutral-600 dark:text-neutral-400">{activeRoom.note}</p>
         <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           {recs.actions.map((action) => (
@@ -152,7 +155,7 @@ export function IndoorView({ aqi, cityName, profile }: IndoorViewProps): ReactEl
             </li>
           ))}
         </ul>
-      </div>
+      </BentoCard>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <VentilationTimer aqi={aqi} />

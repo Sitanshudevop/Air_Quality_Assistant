@@ -7,11 +7,3 @@ export {
   DEMO_PERSONAS,
   getPersona,
 } from './demo/personas.js';
-export type {
-  DemoCityId,
-  DemoPersonaId,
-  DemoSnapshot,
-  DemoPersona,
-  DemoSnapshotPollutants,
-  DemoSnapshotWeather,
-} from './demo/types.js';

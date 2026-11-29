@@ -1,7 +1,7 @@
 // Server-side numeric grounding verification against domain context facts.
 
 /** Input payload for numeric grounding check. */
-export interface GroundingInput {
+interface GroundingInput {
   readonly text: string;
   readonly facts: readonly string[];
   readonly extraAllowedNumbers?: readonly (string | number)[];

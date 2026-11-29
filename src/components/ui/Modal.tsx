@@ -3,7 +3,7 @@ import { useRef, type ReactElement, type ReactNode, type RefObject } from 'react
 import { useFocusTrap } from '../../features/onboarding/useFocusTrap.js';
 
 /** Props for Modal dialog component. */
-export interface ModalProps {
+interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;

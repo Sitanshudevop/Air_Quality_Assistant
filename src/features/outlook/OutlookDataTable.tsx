@@ -4,7 +4,7 @@ import type { HourlyAirQualityPoint } from '../../services/openMeteo.types.js';
 import { formatHour } from './outlookUtils.js';
 
 /** Props for OutlookDataTable component. */
-export interface OutlookDataTableProps {
+interface OutlookDataTableProps {
   points: readonly HourlyAirQualityPoint[];
   className?: string;
 }

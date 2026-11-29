@@ -1,5 +1,6 @@
 // In-memory bounded LRU cache with time-to-live expiration for API responses.
 import { CACHE_CONFIG } from '../src/constants/index.js';
+import type { AiResponse } from '../shared/types.js';
 
 interface CacheEntry<T> {
   value: T;
@@ -89,4 +90,4 @@ export class LruCache<T = unknown> {
 }
 
 /** Default shared cache instance for AI proxy. */
-export const defaultAiCache = new LruCache();
+export const defaultAiCache = new LruCache<AiResponse>();

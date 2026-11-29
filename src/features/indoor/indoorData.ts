@@ -5,7 +5,7 @@ import type { IndoorParams } from '../../domain/types.js';
 export type IndoorRoomTabId = 'living' | 'bedroom' | 'kitchen' | 'children' | 'office';
 
 /** Room tab metadata mapping UI room tab to domain roomType. */
-export interface IndoorRoomTab {
+interface IndoorRoomTab {
   readonly id: IndoorRoomTabId;
   readonly label: string;
   readonly domainRoomType: IndoorParams['roomType'];

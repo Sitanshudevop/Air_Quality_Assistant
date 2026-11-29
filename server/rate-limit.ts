@@ -6,7 +6,7 @@ import { RATE_LIMIT_CONFIG } from '../src/constants/index.js';
 const MAX_RATE_LIMIT_CLIENTS = 1000;
 
 /** Rate limit check result. */
-export interface RateLimitResult {
+interface RateLimitResult {
   allowed: boolean;
   remaining: number;
   resetMs: number;

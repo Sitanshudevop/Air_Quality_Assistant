@@ -37,10 +37,12 @@ describe('TodayDashboard Component', () => {
     render(
       <TodayDashboard
         status="empty"
-        onFocusSearch={onSearch}
-        onUseLocation={onLoc}
-        onManualReading={onManual}
-        onLaunchDemo={onDemo}
+        actions={{
+          onFocusSearch: onSearch,
+          onUseLocation: onLoc,
+          onManualReading: onManual,
+          onLaunchDemo: onDemo,
+        }}
       />
     );
 
@@ -78,8 +80,7 @@ describe('TodayDashboard Component', () => {
       <TodayDashboard
         status="error"
         errorMessage="Open-Meteo connection timed out."
-        onRetry={onRetry}
-        onManualReading={onManual}
+        actions={{ onRetry, onManualReading: onManual }}
       />
     );
 

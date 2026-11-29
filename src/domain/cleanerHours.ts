@@ -2,7 +2,7 @@
 import type { HourlyAirQualityPoint } from '../services/openMeteo.types.js';
 
 /** Structured outcome of cleaner hours evaluation. */
-export interface CleanerHoursResult {
+interface CleanerHoursResult {
   readonly cleanHoursCount: number;
   readonly totalHours: number;
   readonly targetThreshold: number;

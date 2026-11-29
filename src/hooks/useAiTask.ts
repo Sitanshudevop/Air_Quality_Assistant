@@ -1,20 +1,22 @@
 // Generic React hook for AI proxy tasks with auto-fetch, debounce, cache, and cancellation.
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import type { z } from 'zod';
 import { getAiResponse } from '../services/ai.js';
 import { getAiCallStatus, subscribeAiCallStatus, type LastAiStatus } from '../services/aiStatus.js';
 import { buildAiTaskCacheKey, getCachedAiTaskResult, setCachedAiTaskResult } from '../services/aiTaskCache.js';
 import type { AllowedTask, Provenance, TaskContext } from '../../shared/types.js';
 
 /** Configuration options for useAiTask hook. */
-export interface UseAiTaskOptions {
+interface UseAiTaskOptions<TResult> {
   readonly task: AllowedTask;
   readonly context: TaskContext;
+  readonly schema: z.ZodType<TResult>;
   readonly userText?: string;
   readonly autoFetch?: boolean;
 }
 
 /** Return state and action handlers from useAiTask hook. */
-export interface UseAiTaskResult<TResult> {
+interface UseAiTaskResult<TResult> {
   readonly data: TResult | null;
   readonly provenance: Provenance;
   readonly isLoading: boolean;
@@ -32,9 +34,21 @@ function useLiveAiStatus(): LastAiStatus {
   return status;
 }
 
+function isFetchActive(mountedRef: MutableRefObject<boolean>, controller: AbortController): boolean {
+  return mountedRef.current && !controller.signal.aborted;
+}
+
+function useStableContext(context: TaskContext): TaskContext {
+  const key = JSON.stringify(context);
+  const ref = useRef({ key, value: context });
+  if (ref.current.key !== key) ref.current = { key, value: context };
+  return ref.current.value;
+}
+
 async function runAiFetch<TResult>(params: {
   task: AllowedTask;
   context: TaskContext;
+  schema: z.ZodType<TResult>;
   userText?: string;
   mountedRef: MutableRefObject<boolean>;
   controller: AbortController;
@@ -49,23 +63,27 @@ async function runAiFetch<TResult>(params: {
       userText: params.userText,
       signal: params.controller.signal,
     });
+    const parsed = params.schema.safeParse(res.result);
+    if (!parsed.success) {
+      if (isFetchActive(params.mountedRef, params.controller)) params.onError('Unexpected AI response format.');
+      return;
+    }
     if (res.provenance.source === 'gemini') {
-      setCachedAiTaskResult(buildAiTaskCacheKey(params.task, params.context, params.userText), res.result, res.provenance);
+      setCachedAiTaskResult(buildAiTaskCacheKey(params.task, params.context, params.userText), parsed.data, res.provenance);
     }
-    if (params.mountedRef.current && !params.controller.signal.aborted) {
-      params.onSuccess(res.result as TResult, res.provenance);
-    }
+    if (isFetchActive(params.mountedRef, params.controller)) params.onSuccess(parsed.data, res.provenance);
   } catch (err) {
-    if (params.mountedRef.current && !params.controller.signal.aborted) {
+    if (isFetchActive(params.mountedRef, params.controller)) {
       params.onError(err instanceof Error ? err.message : 'Unable to reach AI assistant.');
     }
   } finally {
-    if (params.mountedRef.current && !params.controller.signal.aborted) params.onDone();
+    if (isFetchActive(params.mountedRef, params.controller)) params.onDone();
   }
 }
 
 function useAiAutoSync<TResult>(opts: {
   cacheKey: string;
+  schema: z.ZodType<TResult>;
   shouldAuto: boolean;
   stableContext: TaskContext;
   userText?: string;
@@ -76,11 +94,11 @@ function useAiAutoSync<TResult>(opts: {
   onPending: (loading: boolean) => void;
 }): void {
   const hasAutoRef = useRef(false);
-  const { cacheKey, shouldAuto, stableContext, userText, trigger, mountedRef, cancelActive, onHit, onPending } = opts;
+  const { cacheKey, schema, shouldAuto, stableContext, userText, trigger, mountedRef, cancelActive, onHit, onPending } = opts;
 
   useEffect(() => {
     mountedRef.current = true;
-    const hit = getCachedAiTaskResult<TResult>(cacheKey);
+    const hit = getCachedAiTaskResult(cacheKey, schema);
     if (hit) {
       onHit(hit.data, hit.provenance);
       hasAutoRef.current = true;
@@ -95,21 +113,20 @@ function useAiAutoSync<TResult>(opts: {
     onPending(true);
     const timer = setTimeout(() => { void trigger(userText, stableContext); }, delayMs);
     return () => { clearTimeout(timer); mountedRef.current = false; cancelActive(); };
-  }, [cacheKey, shouldAuto, stableContext, userText, trigger, mountedRef, cancelActive, onHit, onPending]);
+  }, [cacheKey, schema, shouldAuto, stableContext, userText, trigger, mountedRef, cancelActive, onHit, onPending]);
 }
 
 /**
  * Executes an AI-assisted proxy task with auto-fetch when live AI is configured, debounced updates, and cache.
  *
- * @param options - Task name, grounded context, optional prompt, and optional autoFetch override.
+ * @param options - Task name, grounded context, Zod output schema, optional prompt, and optional autoFetch override.
  * @returns Stateful task result, provenance metadata, and trigger/retry controls.
  */
-export function useAiTask<TResult>({ task, context, userText, autoFetch }: UseAiTaskOptions): UseAiTaskResult<TResult> {
+export function useAiTask<TResult>({ task, context, schema, userText, autoFetch }: UseAiTaskOptions<TResult>): UseAiTaskResult<TResult> {
   const aiStatus = useLiveAiStatus();
-  const contextKey = JSON.stringify(context);
-  const stableContext = useMemo(() => JSON.parse(contextKey) as TaskContext, [contextKey]);
+  const stableContext = useStableContext(context);
   const cacheKey = useMemo(() => buildAiTaskCacheKey(task, stableContext, userText), [task, stableContext, userText]);
-  const initialHit = getCachedAiTaskResult<TResult>(cacheKey);
+  const initialHit = getCachedAiTaskResult(cacheKey, schema);
 
   const [data, setData] = useState<TResult | null>(() => initialHit?.data ?? null);
   const [provenance, setProvenance] = useState<Provenance>(() => initialHit?.provenance ?? DEFAULT_PROVENANCE);
@@ -127,18 +144,18 @@ export function useAiTask<TResult>({ task, context, userText, autoFetch }: UseAi
     setIsLoading(true);
     setError(null);
     await runAiFetch<TResult>({
-      task, context: ctx ?? lastRef.current.ctx, userText: text ?? lastRef.current.text, mountedRef, controller,
+      task, context: ctx ?? lastRef.current.ctx, schema, userText: text ?? lastRef.current.text, mountedRef, controller,
       onSuccess: (d, p) => { setData(d); setProvenance(p); },
       onError: (msg) => { setError(msg); setProvenance(DEFAULT_PROVENANCE); },
       onDone: () => setIsLoading(false),
     });
-  }, [task]);
+  }, [task, schema]);
 
   const onHit = useCallback((d: TResult, p: Provenance) => { setData(d); setProvenance(p); setError(null); setIsLoading(false); }, []);
   const onPending = useCallback((loading: boolean) => { setIsLoading(loading); if (loading) setError(null); }, []);
   const cancelActive = useCallback(() => { abortRef.current?.abort(); }, []);
   const shouldAuto = autoFetch === true || (autoFetch !== false && aiStatus === 'live');
-  useAiAutoSync({ cacheKey, shouldAuto, stableContext, userText, trigger, mountedRef, cancelActive, onHit, onPending });
+  useAiAutoSync({ cacheKey, schema, shouldAuto, stableContext, userText, trigger, mountedRef, cancelActive, onHit, onPending });
 
   const retry = useCallback(async (): Promise<void> => {
     if (!isLoading) await trigger(lastRef.current.text, lastRef.current.ctx);

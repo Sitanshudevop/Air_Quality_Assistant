@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/Button.js';
 import { TOUR_STEPS } from './tourSteps.js';
 
 /** Props for GuidedTour component. */
-export interface GuidedTourProps {
+interface GuidedTourProps {
   isOpen: boolean;
   onClose: () => void;
   triggerRef?: RefObject<HTMLElement | null>;

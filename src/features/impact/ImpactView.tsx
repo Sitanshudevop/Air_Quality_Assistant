@@ -1,8 +1,10 @@
 // "What If I Choose...?" side-by-side scenario explainer view with AI summary.
 import { useMemo, useState, type ReactElement } from 'react';
 import type { MaskType, TransportMode, VulnerabilityGroup } from '../../domain/types.js';
+import { explainImpactOutputSchema } from '../../../shared/schemas.js';
 import type { ExplainImpactResult, Provenance } from '../../../shared/types.js';
 import { useAiTask } from '../../hooks/useAiTask.js';
+import { BentoCard } from '../../components/ui/BentoCard.js';
 import { ProvenanceBadge } from '../../components/ui/ProvenanceBadge.js';
 import { ComparisonCard } from './ComparisonCard.js';
 import {
@@ -14,7 +16,7 @@ import {
 } from './impactUtils.js';
 
 /** Props for ImpactView component. */
-export interface ImpactViewProps {
+interface ImpactViewProps {
   readonly aqi: number;
   readonly pm25: number;
   readonly cityName: string;
@@ -36,11 +38,27 @@ function ScenarioSelector(props: {
     <div className="p-3 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/50 space-y-2">
       <div className="text-xs font-bold">{props.heading}</div>
       <label htmlFor={`${props.idPrefix}-mode`} className="block text-[11px] font-medium">Transport Mode</label>
-      <select id={`${props.idPrefix}-mode`} value={props.mode} onChange={(e) => props.onMode(e.target.value as TransportMode)} className={selectCls}>
+      <select
+        id={`${props.idPrefix}-mode`}
+        value={props.mode}
+        onChange={(e) => {
+          const found = TRANSPORT_MODE_OPTIONS.find((o) => o.value === e.target.value);
+          if (found) props.onMode(found.value);
+        }}
+        className={selectCls}
+      >
         {TRANSPORT_MODE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
       <label htmlFor={`${props.idPrefix}-mask`} className="block text-[11px] font-medium">Mask Type</label>
-      <select id={`${props.idPrefix}-mask`} value={props.mask} onChange={(e) => props.onMask(e.target.value as MaskType)} className={selectCls}>
+      <select
+        id={`${props.idPrefix}-mask`}
+        value={props.mask}
+        onChange={(e) => {
+          const found = MASK_OPTIONS.find((o) => o.value === e.target.value);
+          if (found) props.onMask(found.value);
+        }}
+        className={selectCls}
+      >
         {MASK_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </div>
@@ -55,7 +73,7 @@ function ImpactAiBox(props: {
   onTrigger: () => void;
 }): ReactElement {
   return (
-    <div className="p-4 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50/40 dark:bg-sky-950/30 space-y-2">
+    <BentoCard variant="accent" className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-bold">Grounded Impact Explanation</h3>
         <div className="flex flex-wrap items-center gap-2">
@@ -77,7 +95,7 @@ function ImpactAiBox(props: {
           {props.data.healthAdvice}
         </p>
       )}
-    </div>
+    </BentoCard>
   );
 }
 
@@ -114,7 +132,7 @@ export function ImpactView({ aqi, pm25, cityName, vulnerability }: ImpactViewPro
   const maxHigh = Math.max(...results.map((r) => r.doseUncertaintyRangeUg[1]), 1);
   const facts = useMemo(() => buildImpactFacts(results, pm25), [results, pm25]);
   const userPreferences = useMemo(() => (vulnerability ? { vulnerability } : undefined), [vulnerability]);
-  const ai = useAiTask<ExplainImpactResult>({ task: 'explain-impact', context: { aqi: Math.round(aqi), city: cityName, facts, userPreferences } });
+  const ai = useAiTask<ExplainImpactResult>({ task: 'explain-impact', schema: explainImpactOutputSchema, context: { aqi: Math.round(aqi), city: cityName, facts, userPreferences } });
   const bestOption = results[2] ?? results[1] ?? results[0];
 
   return (

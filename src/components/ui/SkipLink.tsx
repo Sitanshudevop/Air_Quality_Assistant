@@ -2,7 +2,7 @@
 import type { ReactElement } from 'react';
 
 /** Props for SkipLink component. */
-export interface SkipLinkProps {
+interface SkipLinkProps {
   targetId?: string;
   label?: string;
 }

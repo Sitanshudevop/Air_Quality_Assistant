@@ -12,7 +12,7 @@ export interface PollutantValues {
 }
 
 /** Props for PollutantCard component. */
-export interface PollutantCardProps {
+interface PollutantCardProps {
   values: PollutantValues;
   className?: string;
 }

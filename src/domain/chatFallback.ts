@@ -3,7 +3,7 @@ import { getAqiCategory } from './aqi.js';
 import { getVentilationRecommendation } from './indoor.js';
 
 /** Structured fallback chat response matching ChatResult. */
-export interface SmartChatReply {
+interface SmartChatReply {
   readonly reply: string;
   readonly suggestedActions: string[];
 }

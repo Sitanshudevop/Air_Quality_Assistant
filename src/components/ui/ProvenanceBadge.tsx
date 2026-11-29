@@ -4,7 +4,7 @@ import { RefreshCw } from 'lucide-react';
 import type { Provenance } from '../../../shared/types.js';
 
 /** Props for ProvenanceBadge component. */
-export interface ProvenanceBadgeProps {
+interface ProvenanceBadgeProps {
   provenance: Provenance;
   onRetry?: () => void;
   isRetrying?: boolean;

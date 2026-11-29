@@ -5,18 +5,23 @@ import type { OperatingMode } from '../../state/mode.js';
 import type { AqiCategory } from '../../domain/types.js';
 import { SaansLogo } from '../ui/SaansLogo.js';
 
-/** Props for BentoHeader component. */
-export interface BentoHeaderProps {
-  readonly mode: OperatingMode;
-  readonly onToggleMode: () => void;
-  readonly cityName?: string;
-  readonly category?: AqiCategory;
+/** Grouped search and location action controls for BentoHeader. */
+export interface HeaderLocationControls {
   readonly searchQuery: string;
   readonly isLocating?: boolean;
   readonly onSearchChange: (query: string) => void;
   readonly onSearchSubmit: () => void;
   readonly onUseLocation: () => void;
   readonly onToggleManual?: () => void;
+}
+
+/** Props for BentoHeader component. */
+export interface BentoHeaderProps {
+  readonly mode: OperatingMode;
+  readonly onToggleMode: () => void;
+  readonly cityName?: string;
+  readonly category?: AqiCategory;
+  readonly location: HeaderLocationControls;
   readonly isDark?: boolean;
   readonly onToggleTheme?: () => void;
   readonly onOpenTour?: () => void;
@@ -127,7 +132,8 @@ function SearchAndLocationBar(props: {
  * @returns React element.
  */
 export function BentoHeader(props: BentoHeaderProps): ReactElement {
-  const { mode, onToggleMode, cityName, category, searchQuery, isLocating = false, onSearchChange, onSearchSubmit, onUseLocation, onToggleManual } = props;
+  const { mode, onToggleMode, cityName, category, location } = props;
+  const { searchQuery, isLocating = false, onSearchChange, onSearchSubmit, onUseLocation, onToggleManual } = location;
   const modeLabel = `Demo Live mode switch. Current mode is ${mode}. Click to switch to ${mode === 'demo' ? 'live' : 'demo'} mode.`;
 
   return (

@@ -6,7 +6,7 @@ import type { HourlyAirQualityPoint } from '../../services/openMeteo.types.js';
 import { evaluateActivityVerdicts, type ActivityVerdict, type ActivityVerdictItem } from '../../domain/activityVerdicts.js';
 
 /** Props for ActivityVerdictsCard component. */
-export interface ActivityVerdictsCardProps {
+interface ActivityVerdictsCardProps {
   readonly aqi?: number;
   readonly category?: AqiCategory;
   readonly vulnerability?: VulnerabilityGroup;

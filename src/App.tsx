@@ -95,8 +95,10 @@ function AppShell(): ReactElement {
         onOpenTour={() => setIsTourOpen(true)} onOpenProfile={() => setIsProfileOpen(true)}
         headerProps={{
           mode, onToggleMode: toggleMode, cityName: conditions.cityName, category: conditions.category,
-          searchQuery: liveState.query, isLocating: liveState.isLocating, onSearchChange: liveState.onQueryChange,
-          onSearchSubmit: liveState.onSearchSubmit, onUseLocation: liveState.onGeo, onToggleManual: liveState.onToggleManual,
+          location: {
+            searchQuery: liveState.query, isLocating: liveState.isLocating, onSearchChange: liveState.onQueryChange,
+            onSearchSubmit: liveState.onSearchSubmit, onUseLocation: liveState.onGeo, onToggleManual: liveState.onToggleManual,
+          },
         }}
       >
         <main id="main-content" tabIndex={-1} className="flex flex-col gap-5 focus:outline-none">

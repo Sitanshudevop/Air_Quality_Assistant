@@ -3,7 +3,7 @@ import type { AqiCategory, VulnerabilityGroup } from './types.js';
 import type { HourlyAirQualityPoint } from '../services/openMeteo.types.js';
 
 /** Options required to configure and evaluate a morning briefing snapshot. */
-export interface MorningBriefingOptions {
+interface MorningBriefingOptions {
   readonly city: string;
   readonly aqi: number;
   readonly category: AqiCategory;

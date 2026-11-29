@@ -16,7 +16,7 @@ export interface SvgPoint {
 }
 
 /** Time window recommendation for outdoor activity or ventilation. */
-export interface ActivityWindow {
+interface ActivityWindow {
   hourLabel: string;
   aqi: number;
   advice: string;

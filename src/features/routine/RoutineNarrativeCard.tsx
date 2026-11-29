@@ -2,10 +2,11 @@
 import type { ReactElement } from 'react';
 import type { AqiCategory, RoutineItem } from '../../domain/types.js';
 import type { NarratePlanResult, Provenance } from '../../../shared/types.js';
+import { BentoCard } from '../../components/ui/BentoCard.js';
 import { ProvenanceBadge } from '../../components/ui/ProvenanceBadge.js';
 
 /** Props for RoutineNarrativeCard component. */
-export interface RoutineNarrativeCardProps {
+interface RoutineNarrativeCardProps {
   readonly cityName: string;
   readonly aqi: number;
   readonly category: AqiCategory;
@@ -39,10 +40,11 @@ export function RoutineNarrativeCard({
   const recommendations = data?.recommendations ?? items.slice(0, 3).map((item) => item.action);
 
   return (
-    <div
+    <BentoCard
+      variant="accent"
       aria-live="polite"
       aria-busy={isLoading}
-      className="p-4 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50/50 dark:bg-sky-950/30 space-y-3"
+      className="space-y-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
@@ -68,6 +70,6 @@ export function RoutineNarrativeCard({
           ))}
         </ul>
       )}
-    </div>
+    </BentoCard>
   );
 }

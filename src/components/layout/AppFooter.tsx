@@ -5,7 +5,7 @@ import { checkAiStatus } from '../../services/ai.js';
 import { getAiCallStatus, subscribeAiCallStatus, type LastAiStatus } from '../../services/aiStatus.js';
 
 /** Props for AppFooter component. */
-export interface AppFooterProps {
+interface AppFooterProps {
   className?: string;
   compact?: boolean;
 }

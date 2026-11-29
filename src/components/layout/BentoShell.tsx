@@ -6,7 +6,7 @@ import { BentoHeader, type BentoHeaderProps } from './BentoHeader.js';
 import { BottomNav } from './BottomNav.js';
 
 /** Props for BentoShell component. */
-export interface BentoShellProps {
+interface BentoShellProps {
   readonly activeTab: FeatureTabId;
   readonly onSelectTab: (tab: FeatureTabId) => void;
   readonly isDark: boolean;

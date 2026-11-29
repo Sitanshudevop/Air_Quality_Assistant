@@ -5,7 +5,7 @@ import type { HourlyAirQualityPoint } from '../../services/openMeteo.types.js';
 import { computeCleanerHours } from '../../domain/cleanerHours.js';
 
 /** Props for CleanerHoursCard component. */
-export interface CleanerHoursCardProps {
+interface CleanerHoursCardProps {
   readonly points?: readonly HourlyAirQualityPoint[];
   readonly onRefresh?: () => void;
   readonly isCached?: boolean;

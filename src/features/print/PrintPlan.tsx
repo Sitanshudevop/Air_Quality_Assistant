@@ -5,7 +5,7 @@ import { PrintButton } from '../../components/PrintButton.js';
 import { TIME_BLOCK_META } from '../routine/routineUtils.js';
 
 /** Props for PrintPlan component. */
-export interface PrintPlanProps {
+interface PrintPlanProps {
   readonly cityName?: string;
   readonly aqi?: number;
   readonly category?: AqiCategory;

@@ -30,7 +30,7 @@ export const MASK_OPTIONS: ReadonlyArray<{ readonly value: MaskType; readonly la
 ];
 
 /** Scenario configuration for a single transport + mask option. */
-export interface ScenarioSelection {
+interface ScenarioSelection {
   readonly id: string;
   readonly label: string;
   readonly mode: TransportMode;

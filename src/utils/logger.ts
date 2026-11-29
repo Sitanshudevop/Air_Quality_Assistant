@@ -1,7 +1,7 @@
 // Sanitized client-side logging utility.
 
 /** Log entry payload without PII or sensitive keys. */
-export interface ClientLogData {
+interface ClientLogData {
   action: string;
   status?: string | number;
   durationMs?: number;

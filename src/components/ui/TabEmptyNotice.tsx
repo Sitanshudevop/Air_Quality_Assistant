@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { Button } from './Button.js';
 
 /** Props for TabEmptyNotice component. */
-export interface TabEmptyNoticeProps {
+interface TabEmptyNoticeProps {
   readonly tabName: string;
   readonly onLaunchDemo?: () => void;
   readonly onFocusSearch?: () => void;

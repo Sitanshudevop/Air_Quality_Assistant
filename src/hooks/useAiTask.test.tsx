@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useAiTask } from './useAiTask.js';
+import { indoorTipsOutputSchema, narratePlanOutputSchema } from '../../shared/schemas.js';
 import * as aiService from '../services/ai.js';
 import { resetAiCallStatus, setAiCallStatus } from '../services/aiStatus.js';
 import { clearAiTaskCache } from '../services/aiTaskCache.js';
@@ -21,8 +22,9 @@ describe('useAiTask Hook', () => {
     });
 
     const { result } = renderHook(() =>
-      useAiTask<{ narrative: string; recommendations: string[] }>({
+      useAiTask({
         task: 'narrate-plan',
+        schema: narratePlanOutputSchema,
         context: { aqi: 300, city: 'Delhi', facts: ['AQI 300'] },
       })
     );
@@ -56,6 +58,7 @@ describe('useAiTask Hook', () => {
     const { result } = renderHook(() =>
       useAiTask({
         task: 'indoor-tips',
+        schema: indoorTipsOutputSchema,
         context: { aqi: 250, city: 'Lucknow', facts: [] },
         autoFetch: true,
       })
@@ -78,6 +81,7 @@ describe('useAiTask Hook', () => {
       ({ facts }: { facts: string[] }) =>
         useAiTask({
           task: 'indoor-tips',
+          schema: indoorTipsOutputSchema,
           context: { aqi: 250, city: 'Delhi', facts },
           autoFetch: true,
         }),
@@ -104,7 +108,7 @@ describe('useAiTask Hook', () => {
     });
 
     const first = renderHook(() =>
-      useAiTask({ task: 'indoor-tips', context: { aqi: 300, city: 'Delhi', facts: ['Room: Bedroom'] } })
+      useAiTask({ task: 'indoor-tips', schema: indoorTipsOutputSchema, context: { aqi: 300, city: 'Delhi', facts: ['Room: Bedroom'] } })
     );
     await waitFor(() => expect(first.result.current.provenance.source).toBe('gemini'));
     expect(spy).toHaveBeenCalledTimes(1);
@@ -112,7 +116,7 @@ describe('useAiTask Hook', () => {
 
     // Second mount with identical inputs returns cached live result with zero API calls
     const second = renderHook(() =>
-      useAiTask({ task: 'indoor-tips', context: { aqi: 300, city: 'Delhi', facts: ['Room: Bedroom'] } })
+      useAiTask({ task: 'indoor-tips', schema: indoorTipsOutputSchema, context: { aqi: 300, city: 'Delhi', facts: ['Room: Bedroom'] } })
     );
     expect(second.result.current.provenance.source).toBe('gemini');
     expect(second.result.current.provenance.cached).toBe(true);

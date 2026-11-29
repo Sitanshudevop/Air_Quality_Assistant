@@ -2,7 +2,7 @@
 import type { ReactElement } from 'react';
 
 /** Props for PrintButton component. */
-export interface PrintButtonProps {
+interface PrintButtonProps {
   readonly className?: string;
   readonly label?: string;
 }

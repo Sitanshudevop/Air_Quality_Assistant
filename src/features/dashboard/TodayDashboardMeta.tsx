@@ -3,7 +3,7 @@ import { memo, type ReactElement } from 'react';
 import { Clock, Info } from 'lucide-react';
 
 /** Props for TodayDashboardMeta component. */
-export interface TodayDashboardMetaProps {
+interface TodayDashboardMetaProps {
   readonly cityName?: string;
   readonly timestamp?: string;
   readonly sourceLabel?: string;

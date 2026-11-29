@@ -2,10 +2,10 @@
 import type { AllowedTask, ChatResult, TaskContext } from '../shared/types.js';
 
 /** Triage reason classification codes. */
-export type SafetyReasonCode = 'ok' | 'emergency' | 'medical' | 'injection' | 'off_topic' | 'empty';
+type SafetyReasonCode = 'ok' | 'emergency' | 'medical' | 'injection' | 'off_topic' | 'empty';
 
 /** Structured outcome from pre-LLM safety triage. */
-export interface SafetyTriageResult {
+interface SafetyTriageResult {
   readonly isEmergency: boolean;
   readonly isMedical: boolean;
   readonly isOffTopic: boolean;

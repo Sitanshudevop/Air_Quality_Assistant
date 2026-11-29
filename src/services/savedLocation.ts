@@ -12,7 +12,7 @@ const savedLocationSchema = z.object({
 });
 
 /** Validated persisted Live city location descriptor. */
-export type SavedLiveLocation = z.infer<typeof savedLocationSchema>;
+type SavedLiveLocation = z.infer<typeof savedLocationSchema>;
 
 /**
  * Persists the user's chosen live city with privacy-rounded 2-decimal coordinates.

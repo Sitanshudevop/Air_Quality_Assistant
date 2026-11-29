@@ -3,7 +3,7 @@ import { useMemo, useState, type ReactElement } from 'react';
 import { generateRoutine } from '../../domain/routine.js';
 import type { AqiCategory, RoutineItem } from '../../domain/types.js';
 import type { StoredProfile } from '../../services/profile.types.js';
-import { commuteModePrefSchema } from '../../../shared/schemas.js';
+import { commuteModePrefSchema, narratePlanOutputSchema } from '../../../shared/schemas.js';
 import type { NarratePlanResult } from '../../../shared/types.js';
 import { useAiTask } from '../../hooks/useAiTask.js';
 import { RoutineItemCard } from './RoutineItemCard.js';
@@ -12,7 +12,7 @@ import { SchoolScheduleCard } from './SchoolScheduleCard.js';
 import { buildRoutineFacts, mapStoredProfileToDomain } from './routineUtils.js';
 
 /** Props for RoutineView component. */
-export interface RoutineViewProps {
+interface RoutineViewProps {
   readonly aqi: number;
   readonly category: AqiCategory;
   readonly cityName: string;
@@ -44,6 +44,7 @@ export function RoutineView({
   const commutePref = commuteModePrefSchema.safeParse(domainProfile.commuteMode);
   const ai = useAiTask<NarratePlanResult>({
     task: 'narrate-plan',
+    schema: narratePlanOutputSchema,
     context: {
       aqi: Math.round(aqi),
       city: cityName,

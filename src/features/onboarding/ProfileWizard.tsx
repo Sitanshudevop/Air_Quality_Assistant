@@ -8,7 +8,7 @@ import { ProfileFormFields } from './ProfileFormFields.js';
 import { ClearDataDialog } from './ClearDataDialog.js';
 
 /** Props for ProfileWizard component. */
-export interface ProfileWizardProps {
+interface ProfileWizardProps {
   isOpen: boolean;
   onClose: () => void;
   triggerRef?: RefObject<HTMLElement | null>;

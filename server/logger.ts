@@ -1,7 +1,7 @@
 // Server-side sanitized logging utility ensuring zero key or prompt leakage.
 
 /** Metadata allowed in server operational logs. */
-export interface ServerLogMeta {
+interface ServerLogMeta {
   status?: number;
   model?: string;
   durationMs?: number;

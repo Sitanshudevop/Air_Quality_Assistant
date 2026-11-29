@@ -2,7 +2,7 @@
 import type { ReactElement } from 'react';
 
 /** Props for DataSkeleton component. */
-export interface DataSkeletonProps {
+interface DataSkeletonProps {
   readonly className?: string;
 }
 

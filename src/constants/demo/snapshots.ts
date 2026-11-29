@@ -90,6 +90,6 @@ export const DEMO_SNAPSHOTS: Readonly<Record<DemoCityId, DemoSnapshot>> = deepFr
  * @returns Frozen DemoSnapshot.
  */
 export function getSnapshot(cityId: string): DemoSnapshot {
-  const normalized = cityId.toLowerCase().trim() as DemoCityId;
-  return DEMO_SNAPSHOTS[normalized] ?? DEMO_SNAPSHOTS.delhi;
+  const normalized = cityId.toLowerCase().trim();
+  return Object.values(DEMO_SNAPSHOTS).find((s) => s.cityId === normalized) ?? DEMO_SNAPSHOTS.delhi;
 }

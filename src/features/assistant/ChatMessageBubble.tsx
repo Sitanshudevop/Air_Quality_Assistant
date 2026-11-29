@@ -4,7 +4,7 @@ import { ProvenanceBadge } from '../../components/ui/ProvenanceBadge.js';
 import { detectDevanagariLang, type ChatMessage } from './chatUtils.js';
 
 /** Props for ChatMessageBubble component. */
-export interface ChatMessageBubbleProps {
+interface ChatMessageBubbleProps {
   readonly msg: ChatMessage;
   readonly isLoading: boolean;
   readonly onRetry: (prompt: string) => void;

@@ -4,7 +4,7 @@ import { Modal } from '../../components/ui/Modal.js';
 import { Button } from '../../components/ui/Button.js';
 
 /** Props for ClearDataDialog component. */
-export interface ClearDataDialogProps {
+interface ClearDataDialogProps {
   isOpen: boolean;
   onCancel: () => void;
   onConfirm: () => void;

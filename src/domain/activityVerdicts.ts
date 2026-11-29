@@ -5,7 +5,6 @@ import { evaluateAllActivityVerdicts, findSafeHour } from './activityVerdictRule
 import type { ActivityVerdictItem } from './activityVerdicts.types.js';
 
 export type {
-  ActivityId,
   ActivityVerdict,
   ActivityVerdictItem,
 } from './activityVerdicts.types.js';

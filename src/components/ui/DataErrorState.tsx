@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { Button } from './Button.js';
 
 /** Props for DataErrorState component. */
-export interface DataErrorStateProps {
+interface DataErrorStateProps {
   readonly message?: string;
   readonly onRetry?: () => void;
   readonly onManualReading?: () => void;

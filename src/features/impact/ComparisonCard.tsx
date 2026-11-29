@@ -4,7 +4,7 @@ import { EXPOSURE_DISCLAIMER } from '../../domain/exposure.js';
 import type { AlternativeComparisonResult } from '../../domain/types.js';
 
 /** Props for ComparisonCard component. */
-export interface ComparisonCardProps {
+interface ComparisonCardProps {
   readonly result: AlternativeComparisonResult;
   readonly maxHighDoseUg: number;
   readonly isBaseline?: boolean;

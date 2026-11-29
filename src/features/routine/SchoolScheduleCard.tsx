@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { evaluateSchoolPrecautions, type SchoolPrecaution } from '../../domain/schoolSchedule.js';
 
 /** Props for SchoolScheduleCard component. */
-export interface SchoolScheduleCardProps {
+interface SchoolScheduleCardProps {
   readonly aqi: number;
   readonly isEnabled: boolean;
   readonly onToggle: () => void;

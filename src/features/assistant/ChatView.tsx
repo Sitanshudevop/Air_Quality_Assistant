@@ -11,7 +11,7 @@ import { fetchChatReply } from './chatContext.js';
 import { clearChatHistory, detectDevanagariLang, loadChatHistory, PROMPT_SUGGESTIONS, saveChatHistory, type ChatMessage } from './chatUtils.js';
 
 /** Props for ChatView component. */
-export interface ChatViewProps {
+interface ChatViewProps {
   readonly aqi: number;
   readonly category: AqiCategory;
   readonly cityName: string;

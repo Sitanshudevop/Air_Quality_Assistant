@@ -19,7 +19,7 @@ const manualReadingSchema = z.object({
   cityName: z.string().trim().min(1).max(100),
 });
 
-export interface ManualReadingInput {
+interface ManualReadingInput {
   readonly aqi?: number | string;
   readonly pm25?: number | string;
   readonly cityName?: string;

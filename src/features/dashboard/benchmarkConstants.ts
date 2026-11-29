@@ -1,7 +1,7 @@
 // WHO 2021 and Indian NAAQS air quality benchmark constants and ratio helpers.
 
 /** Air quality benchmark standard limits for 24-hour exposure. */
-export interface BenchmarkLimits {
+interface BenchmarkLimits {
   pm2_5: number;
   pm10: number;
   no2: number;
@@ -37,7 +37,7 @@ export const BENCHMARK_CITATIONS = {
 } as const;
 
 /** Computed multiplier comparison result against a benchmark standard. */
-export interface BenchmarkRatioResult {
+interface BenchmarkRatioResult {
   ratio: number;
   label: string;
   isExceeded: boolean;

@@ -1,4 +1,5 @@
 // Bounded client-side in-memory cache for auto-fetched AI task results across tab switches.
+import type { z } from 'zod';
 import type { AllowedTask, Provenance, TaskContext } from '../../shared/types.js';
 
 interface CachedAiTaskEntry {
@@ -30,15 +31,21 @@ export function buildAiTaskCacheKey(task: AllowedTask, context: TaskContext, use
 }
 
 /**
- * Retrieves a cached Gemini AI task entry if available.
+ * Retrieves a validated cached Gemini AI task entry if available.
  *
  * @param key - Canonical cache key built by buildAiTaskCacheKey.
+ * @param schema - Zod schema validating the cached task result.
  * @returns Cached result and provenance or undefined.
  */
-export function getCachedAiTaskResult<TResult>(key: string): { readonly data: TResult; readonly provenance: Provenance } | undefined {
+export function getCachedAiTaskResult<TResult>(
+  key: string,
+  schema: z.ZodType<TResult>
+): { readonly data: TResult; readonly provenance: Provenance } | undefined {
   const hit = aiTaskCache.get(key);
   if (!hit) return undefined;
-  return { data: hit.data as TResult, provenance: { ...hit.provenance, cached: true } };
+  const parsed = schema.safeParse(hit.data);
+  if (!parsed.success) return undefined;
+  return { data: parsed.data, provenance: { ...hit.provenance, cached: true } };
 }
 
 /**

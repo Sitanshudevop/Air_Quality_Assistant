@@ -4,7 +4,7 @@ import { Home, Clock, Leaf, Scale, MessageCircle, Users } from 'lucide-react';
 import type { FeatureTabId } from './FeatureTabs.js';
 
 /** Props for BottomNav component. */
-export interface BottomNavProps {
+interface BottomNavProps {
   readonly activeTab: FeatureTabId;
   readonly onSelectTab: (tab: FeatureTabId) => void;
   readonly className?: string;

@@ -13,13 +13,9 @@
   ],
   "ignoreDependencies": [
     "eslint-plugin-react-refresh",
-    "prettier",
     "vite"
   ],
   "ignoreBinaries": [
     "vite"
-  ],
-  "rules": {
-    "types": "off"
-  }
+  ]
 }

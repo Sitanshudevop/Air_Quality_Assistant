@@ -74,7 +74,7 @@ describe('Layout Components', () => {
       render(
         <BentoHeader
           mode="demo" onToggleMode={vi.fn()} cityName="Delhi" category="Severe"
-          searchQuery="" onSearchChange={vi.fn()} onSearchSubmit={vi.fn()} onUseLocation={vi.fn()}
+          location={{ searchQuery: '', onSearchChange: vi.fn(), onSearchSubmit: vi.fn(), onUseLocation: vi.fn() }}
           onToggleTheme={vi.fn()} onOpenTour={vi.fn()} onOpenProfile={vi.fn()}
         />
       );

@@ -8,7 +8,7 @@ import {
   type OperatingMode,
 } from './mode.js';
 
-export interface ModeContextValue {
+interface ModeContextValue {
   readonly mode: OperatingMode;
   readonly setMode: (mode: OperatingMode) => void;
   readonly toggleMode: () => void;
@@ -18,7 +18,7 @@ export interface ModeContextValue {
 
 const ModeContext = createContext<ModeContextValue | undefined>(undefined);
 
-export interface ModeProviderProps {
+interface ModeProviderProps {
   readonly children: React.ReactNode;
   readonly initialMode?: OperatingMode;
 }

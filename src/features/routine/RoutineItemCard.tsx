@@ -4,7 +4,7 @@ import type { AqiCategory, RoutineItem } from '../../domain/types.js';
 import { isOutdoorBlockLocked, TIME_BLOCK_META } from './routineUtils.js';
 
 /** Props for RoutineItemCard component. */
-export interface RoutineItemCardProps {
+interface RoutineItemCardProps {
   readonly item: RoutineItem;
   readonly category: AqiCategory;
 }

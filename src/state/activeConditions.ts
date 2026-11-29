@@ -90,7 +90,7 @@ function buildLiveConditions(
 }
 
 /** Parameters for condition resolution. */
-export interface ResolveConditionsParams {
+interface ResolveConditionsParams {
   readonly isDemo: boolean;
   readonly demoCityId: DemoCityId;
   readonly liveData: { aq: AirQualityData; label: string } | null;

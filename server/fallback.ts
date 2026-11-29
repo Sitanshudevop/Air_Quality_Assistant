@@ -16,7 +16,7 @@ import type {
 } from '../shared/types.js';
 
 /** Union of all deterministic fallback task outputs. */
-export type TaskFallbackResult =
+type TaskFallbackResult =
   | IndoorTipsResult
   | ChatResult
   | NarratePlanResult
@@ -24,7 +24,7 @@ export type TaskFallbackResult =
   | CommunityMessageResult;
 
 /** Options for retryable fallback execution. */
-export interface ExecuteWithFallbackOptions {
+interface ExecuteWithFallbackOptions {
   readonly failCount?: number;
   readonly maxAttempts?: number;
   readonly task?: AllowedTask;

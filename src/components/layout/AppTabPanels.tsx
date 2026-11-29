@@ -19,7 +19,7 @@ const ChatView = lazy(() => import('../../features/assistant/ChatView.js').then(
 const CommunityKitView = lazy(() => import('../../features/community/CommunityKitView.js').then((m) => ({ default: m.CommunityKitView })));
 
 /** Props for AppTabPanels component. */
-export interface AppTabPanelsProps {
+interface AppTabPanelsProps {
   readonly activeTab: FeatureTabId;
   readonly conditions: ActiveConditions;
   readonly profile: StoredProfile;
@@ -53,10 +53,12 @@ function TodayPanel(p: AppTabPanelsProps): ReactElement {
         errorMessage={conditions.errorMessage}
         vulnerability={p.domainProfile.vulnerability}
         hourlyPoints={conditions.hourlyPoints}
-        onFocusSearch={onFocusSearch}
-        onUseLocation={p.onUseLocation}
-        onManualReading={p.onManualReading}
-        onLaunchDemo={onLaunchDemo}
+        actions={{
+          onFocusSearch,
+          onUseLocation: p.onUseLocation,
+          onManualReading: p.onManualReading,
+          onLaunchDemo,
+        }}
       />
       {showOutlook && <HourlyOutlook points={conditions.hourlyPoints} />}
       <PrintPlan cityName={conditions.cityName} aqi={conditions.aqi} category={conditions.category} routineItems={routineItems} />

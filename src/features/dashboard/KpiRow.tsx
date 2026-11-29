@@ -6,7 +6,7 @@ import type { HourlyAirQualityPoint } from '../../services/openMeteo.types.js';
 import { computeCleanerHours } from '../../domain/cleanerHours.js';
 
 /** Props for KpiRow component. */
-export interface KpiRowProps {
+interface KpiRowProps {
   readonly aqi?: number;
   readonly category?: AqiCategory;
   readonly dominantPollutant?: string;

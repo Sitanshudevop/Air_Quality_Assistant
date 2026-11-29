@@ -11,7 +11,7 @@ export const DEFAULT_MODE: OperatingMode = 'live';
 export const MODE_STORAGE_KEY = 'saans_operating_mode';
 export const DEMO_BANNER_TEXT = 'Demo mode: sample air-quality data. AI answers are live.';
 
-export interface DataProviderDescriptor {
+interface DataProviderDescriptor {
   readonly mode: OperatingMode;
   readonly isDemo: boolean;
   readonly isLive: boolean;

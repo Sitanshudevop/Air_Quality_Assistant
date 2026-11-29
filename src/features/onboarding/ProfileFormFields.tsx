@@ -3,10 +3,18 @@ import type { ReactElement } from 'react';
 import type { StoredProfile } from '../../services/profile.types.js';
 
 /** Props for ProfileFormFields component. */
-export interface ProfileFormFieldsProps {
+interface ProfileFormFieldsProps {
   formData: StoredProfile;
   onChange: <K extends keyof StoredProfile>(field: K, value: StoredProfile[K]) => void;
 }
+
+const VULNERABILITY_OPTIONS = [
+  { value: 'healthy_adult', label: 'Healthy Adult' },
+  { value: 'child', label: 'Child (< 12 yrs)' },
+  { value: 'elderly', label: 'Elderly (> 65 yrs)' },
+  { value: 'respiratory', label: 'Respiratory Condition' },
+  { value: 'pregnant', label: 'Pregnant' },
+] as const;
 
 const inputClass =
   'w-full rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-sm text-neutral-900 dark:text-neutral-50 focus:outline-none focus:ring-2 focus:ring-sky-500';
@@ -84,14 +92,15 @@ export function ProfileFormFields({ formData, onChange }: ProfileFormFieldsProps
         <select
           id="field-vulnerability"
           value={formData.vulnerability ?? 'healthy_adult'}
-          onChange={(e) => onChange('vulnerability', e.target.value as StoredProfile['vulnerability'])}
+          onChange={(e) => {
+            const match = VULNERABILITY_OPTIONS.find((v) => v.value === e.target.value);
+            if (match) onChange('vulnerability', match.value);
+          }}
           className={inputClass}
         >
-          <option value="healthy_adult">Healthy Adult</option>
-          <option value="child">Child (&lt; 12 yrs)</option>
-          <option value="elderly">Elderly (&gt; 65 yrs)</option>
-          <option value="respiratory">Respiratory Condition</option>
-          <option value="pregnant">Pregnant</option>
+          {VULNERABILITY_OPTIONS.map((v) => (
+            <option key={v.value} value={v.value}>{v.label}</option>
+          ))}
         </select>
       </div>
 

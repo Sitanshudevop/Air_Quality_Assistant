@@ -4,7 +4,7 @@ import { getVentilationRecommendation } from '../../domain/indoor.js';
 import { Button } from '../../components/ui/Button.js';
 
 /** Props for VentilationTimer component. */
-export interface VentilationTimerProps {
+interface VentilationTimerProps {
   readonly aqi: number;
 }
 

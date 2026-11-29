@@ -12,7 +12,7 @@ import {
 import { buildSmoothAreaPath, buildSmoothCurvePath, categoryPillClass } from './chartSpline.js';
 
 /** Props for AccessibleSvgChart component. */
-export interface AccessibleSvgChartProps {
+interface AccessibleSvgChartProps {
   points: readonly HourlyAirQualityPoint[];
   className?: string;
 }

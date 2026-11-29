@@ -4,7 +4,7 @@ import { calculateCadrRequirement } from '../../domain/indoor.js';
 import { clampCadrInputs } from './indoorData.js';
 
 /** Props for CadrCalculator component. */
-export interface CadrCalculatorProps {
+interface CadrCalculatorProps {
   readonly defaultAreaSqFt?: number;
 }
 

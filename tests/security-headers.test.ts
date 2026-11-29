@@ -52,7 +52,7 @@ describe('R4 CSP & HTTP Security Headers', () => {
     expect(headerMap.get('x-content-type-options')).toBe('nosniff');
     expect(headerMap.get('x-frame-options')).toBe('DENY');
     expect(headerMap.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
-    expect(headerMap.get('permissions-policy')).toBe('geolocation=(self), microphone=(), camera=()');
+    expect(headerMap.get('permissions-policy')).toBe('geolocation=(self), microphone=(), camera=(), payment=(), usb=()');
 
     const assetsCache = vercel.headers
       .find((h) => h.source === '/assets/(.*)')

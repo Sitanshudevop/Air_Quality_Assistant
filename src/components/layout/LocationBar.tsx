@@ -3,13 +3,16 @@ import type { ReactElement } from 'react';
 import { DEMO_PERSONAS } from '../../constants/demo/personas.js';
 import { DEMO_SNAPSHOTS } from '../../constants/demo/snapshots.js';
 import type { DemoCityId, DemoPersonaId } from '../../constants/demo/types.js';
+
+const DEMO_CITY_IDS: readonly DemoCityId[] = ['delhi', 'lucknow', 'mumbai', 'bengaluru'];
+const DEMO_PERSONA_IDS: readonly DemoPersonaId[] = ['toddler_grandparent', 'commuter_couple', 'school_rwa'];
 import type { ManualAirQualityData } from '../../services/manualReading.js';
 import type { AirQualityData, ForecastData } from '../../services/openMeteo.types.js';
 import { LiveLocationControls } from './LiveLocationControls.js';
 import type { LiveLocationState } from './useLiveLocation.js';
 
 /** Props for LocationBar component. */
-export interface LocationBarProps {
+interface LocationBarProps {
   readonly isDemo: boolean;
   readonly demoCityId: DemoCityId;
   readonly demoPersonaId: DemoPersonaId;
@@ -83,7 +86,15 @@ export function LocationBar({
       <section aria-label="Location and household selector" className="no-print flex flex-wrap items-center gap-4 text-xs bg-bento-canvas/70 dark:bg-neutral-800/50 rounded-2xl px-4 py-2.5">
         <div className="flex items-center gap-2">
           <label htmlFor="demo-city-select" className="font-semibold text-slate-700 dark:text-neutral-300">Demo City</label>
-          <select id="demo-city-select" value={demoCityId} onChange={(e) => onSelectDemoCity(e.target.value as DemoCityId)} className={selectCls}>
+          <select
+            id="demo-city-select"
+            value={demoCityId}
+            onChange={(e) => {
+              const match = DEMO_CITY_IDS.find((id) => id === e.target.value);
+              if (match) onSelectDemoCity(match);
+            }}
+            className={selectCls}
+          >
             {Object.values(DEMO_SNAPSHOTS).map((snap) => (
               <option key={snap.cityId} value={snap.cityId}>{snap.cityName} (AQI {snap.aqi})</option>
             ))}
@@ -91,7 +102,15 @@ export function LocationBar({
         </div>
         <div className="flex items-center gap-2">
           <label htmlFor="demo-persona-select" className="font-semibold text-slate-700 dark:text-neutral-300">Household Persona</label>
-          <select id="demo-persona-select" value={demoPersonaId} onChange={(e) => onSelectDemoPersona(e.target.value as DemoPersonaId)} className={selectCls}>
+          <select
+            id="demo-persona-select"
+            value={demoPersonaId}
+            onChange={(e) => {
+              const match = DEMO_PERSONA_IDS.find((id) => id === e.target.value);
+              if (match) onSelectDemoPersona(match);
+            }}
+            className={selectCls}
+          >
             {Object.values(DEMO_PERSONAS).map((p) => (
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}

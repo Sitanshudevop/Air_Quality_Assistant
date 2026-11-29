@@ -2,7 +2,7 @@
 import type { VulnerabilityGroup } from './types.js';
 
 /** Commute protection action specification. */
-export interface CommuteSpec {
+interface CommuteSpec {
   readonly action: string;
   readonly why: string;
   readonly costBand: 'free' | 'low' | 'moderate';
@@ -11,7 +11,7 @@ export interface CommuteSpec {
 }
 
 /** Vulnerability group action specification. */
-export interface VulnerabilitySpec {
+interface VulnerabilitySpec {
   readonly poor: string;
   readonly clear: string;
   readonly why: string;
@@ -19,7 +19,7 @@ export interface VulnerabilitySpec {
 }
 
 /** Cooking fuel action specification. */
-export interface CookingSpec {
+interface CookingSpec {
   readonly action: string;
   readonly fact: string;
   readonly code: string;

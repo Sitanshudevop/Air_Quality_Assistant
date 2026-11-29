@@ -5,7 +5,7 @@ import type { WeatherFactors } from '../../services/openMeteo.types.js';
 import { detectInversion, getWeatherSummary } from '../../services/forecast.js';
 
 /** Props for WeatherMixingFactors component. */
-export interface WeatherMixingFactorsProps {
+interface WeatherMixingFactorsProps {
   factors?: Partial<WeatherFactors> | null;
   origin?: 'live' | 'demo' | 'manual';
   sourceLabel?: string;

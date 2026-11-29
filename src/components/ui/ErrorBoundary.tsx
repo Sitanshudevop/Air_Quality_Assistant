@@ -4,7 +4,7 @@ import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { logError } from '../../utils/logger.js';
 
 /** Props for ErrorBoundary component. */
-export interface ErrorBoundaryProps {
+interface ErrorBoundaryProps {
   readonly children: ReactNode;
   readonly onReset?: () => void;
 }

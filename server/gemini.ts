@@ -50,9 +50,9 @@ async function callModel(model: string, req: AiRequest, signal: AbortSignal, str
   const apiKey = (process.env.GEMINI_API_KEY ?? '').trim();
   const base = process.env.GEMINI_BASE_URL ?? 'https://generativelanguage.googleapis.com';
   const { systemInstruction, responseSchema } = getTaskPromptConfig(req.task);
-  return fetch(`${base}/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+  return fetch(`${base}/v1beta/models/${model}:generateContent`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemInstruction }] },
       contents: [{ role: 'user', parts: [{ text: buildUserPrompt(req, stricter) }] }],

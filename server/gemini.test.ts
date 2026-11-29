@@ -59,7 +59,12 @@ describe('Gemini Client', () => {
     expect(provenance.model).toBe('gemini-3.5-flash-lite');
     expect(result).toEqual(fakeResult);
 
-    const body = JSON.parse(String(fetchSpy.mock.calls[0][1]?.body));
+    const [callUrl, callInit] = fetchSpy.mock.calls[0];
+    expect(String(callUrl)).not.toContain('key=');
+    expect(String(callUrl)).not.toContain('test-key');
+    expect((callInit?.headers as Record<string, string>)['x-goog-api-key']).toBe('test-key');
+
+    const body = JSON.parse(String(callInit?.body));
     expect(body.systemInstruction.parts[0].text).toContain('GROUNDING RULE');
     expect(body.generationConfig.responseMimeType).toBe('application/json');
     expect(body.generationConfig.responseSchema.required).toEqual(['tips', 'urgency']);

@@ -100,8 +100,8 @@ Before any AI response reaches the user, the server executes strict numeric grou
 ## 3. Client Architecture & Offline Resilience
 
 - **Dual-Mode Architecture (`ModeContext.tsx`)**:
-  - `Demo Mode` (Default 1-Click): Provides frozen, realistic smog datasets (Delhi severe smog morning, Lucknow poor, Mumbai moderate, Bengaluru satisfactory) and three household personas without network dependencies.
-  - `Live Mode`: Integrates Open-Meteo APIs with privacy-preserving 2-decimal coordinate rounding, with graceful fallback to manual AQI entry on network failure.
+  - `Live Mode` (Default): Integrates Open-Meteo APIs with privacy-preserving 2-decimal coordinate rounding, saved-city persistence, and graceful fallback to manual AQI entry on network failure (never calling geolocation until user click).
+  - `Demo Mode` (1-Click / `?mode=demo`): Provides frozen, realistic smog datasets (Delhi severe smog morning, Lucknow poor, Mumbai moderate, Bengaluru satisfactory) and three household personas without network dependencies.
 - **State Persistence (`src/services/profile.ts`)**:
   - Validated with Zod schemas.
   - Schema-versioned for clean future migrations.

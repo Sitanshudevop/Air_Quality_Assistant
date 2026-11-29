@@ -7,7 +7,7 @@ export { roundCoordinates };
 
 export type OperatingMode = 'live' | 'demo';
 
-export const DEFAULT_MODE: OperatingMode = 'demo';
+export const DEFAULT_MODE: OperatingMode = 'live';
 export const MODE_STORAGE_KEY = 'saans_operating_mode';
 export const DEMO_BANNER_TEXT = 'Demo mode: sample air-quality data. AI answers are live.';
 
@@ -24,10 +24,10 @@ const modeChangeListeners = new Set<ModeChangeListener>();
  * Resolves a raw or stored mode string safely to a valid OperatingMode.
  *
  * @param storedValue - Value retrieved from storage or input.
- * @returns 'live' if explicitly set, otherwise 'demo'.
+ * @returns 'demo' if explicitly set, otherwise 'live'.
  */
 export function resolveMode(storedValue?: string | null): OperatingMode {
-  return storedValue === 'live' ? 'live' : 'demo';
+  return storedValue === 'demo' ? 'demo' : 'live';
 }
 
 /**
@@ -58,7 +58,7 @@ export function saveModePreference(mode: OperatingMode): void {
 }
 
 /**
- * Loads persisted operating mode preference, defaulting to 'demo'.
+ * Loads persisted operating mode preference, defaulting to 'live'.
  *
  * @returns Valid OperatingMode.
  */

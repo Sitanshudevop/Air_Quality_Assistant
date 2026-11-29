@@ -45,7 +45,7 @@ const userPreferencesSchema = z
 /** Context provided to AI tasks. */
 export const contextSchema = z.object({
   aqi: z.number().int().min(0).max(1000),
-  city: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{N}\s.,'()-]+$/u),
+  city: z.string().trim().min(1).max(100).regex(/^[\p{L}\p{M}\p{N}\s.,'()-]+$/u),
   facts: z.array(z.string().max(300)).max(20).default([]),
   pollutants: pollutantsSchema,
   userPreferences: userPreferencesSchema,

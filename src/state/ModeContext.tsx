@@ -38,10 +38,6 @@ export function ModeProvider({
   );
 
   useEffect(() => {
-    saveModePreference(mode);
-  }, [mode]);
-
-  useEffect(() => {
     const unsubscribe = onModeChange((newMode) => {
       setModeState(newMode);
     });

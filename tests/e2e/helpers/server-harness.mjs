@@ -40,6 +40,15 @@ export async function startServerlessHarness(options = {}) {
   let statusModule = null;
 
   async function loadHandlers() {
+    try {
+      const rl = await import(pathToFileURL(path.resolve(WORKSPACE_ROOT, 'server/rate-limit.ts')).href);
+      rl.defaultRateLimiter?.clear?.();
+      rl.globalRateLimiter?.clear?.();
+      const cacheMod = await import(pathToFileURL(path.resolve(WORKSPACE_ROOT, 'server/cache.ts')).href);
+      cacheMod.defaultAiCache?.clear?.();
+    } catch {
+      // Ignore if modules are missing during early stage tests
+    }
     if (fs.existsSync(statusPath)) {
       try {
         statusModule = await import(pathToFileURL(statusPath).href + `?t=${Date.now()}`);

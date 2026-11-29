@@ -19,14 +19,19 @@ describe('App Component', () => {
     } as Response);
   });
 
-  it('renders title and displays live footer badge when service is configured', async () => {
+  it('renders Live mode empty state by default without invoking geolocation and updates live footer badge', async () => {
+    const geoFn = vi.fn();
+    Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition: geoFn }, configurable: true });
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
       ok: true,
       json: async () => ({ configured: true }),
     } as Response);
 
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1, name: /Today's air in Delhi is Severe/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /^Saans$/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Live Air Quality/i })).toBeInTheDocument();
+    expect(screen.queryByText(DEMO_BANNER_TEXT)).not.toBeInTheDocument();
+    expect(geoFn).not.toHaveBeenCalled();
 
     await waitFor(() => {
       expect(screen.getByTestId('ai-status')).toHaveTextContent('AI: live');
@@ -53,12 +58,16 @@ describe('App Component', () => {
     });
   });
 
-  it('renders semantic landmarks, skip link, and persistent demo banner', async () => {
+  it('renders semantic landmarks, skip link, and demo banner when demo mode is launched', async () => {
+    const user = userEvent.setup();
     render(<App />);
     expect(screen.getByRole('link', { name: /Skip to main content/i })).toBeInTheDocument();
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+    expect(screen.queryByText(DEMO_BANNER_TEXT)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Try the demo/i }));
     expect(screen.getByText(DEMO_BANNER_TEXT)).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByTestId('ai-status')).toHaveTextContent(/AI: (live|rule-based mode)/);
@@ -70,11 +79,13 @@ describe('App Component', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(screen.getByText(DEMO_BANNER_TEXT)).toBeInTheDocument();
+    expect(screen.queryByText(DEMO_BANNER_TEXT)).not.toBeInTheDocument();
     const modeBtn = screen.getByRole('button', { name: /Current mode is/i });
     await user.click(modeBtn);
 
-    // After switching to live mode, demo banner disappears
+    // Switching from initial live mode to demo renders demo banner
+    expect(screen.getByText(DEMO_BANNER_TEXT)).toBeInTheDocument();
+    await user.click(modeBtn);
     expect(screen.queryByText(DEMO_BANNER_TEXT)).not.toBeInTheDocument();
     await waitFor(() => expect(screen.getByTestId('ai-status')).toHaveTextContent(/AI: (live|rule-based mode)/));
   });
@@ -120,7 +131,8 @@ describe('App Component', () => {
     }
   });
 
-  it('passes automated accessibility audits', async () => {
+  it('passes automated accessibility audits and honors ?mode=demo URL override', async () => {
+    window.history.replaceState({}, '', '/?mode=demo');
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
       ok: true,
       json: async () => ({ configured: true }),
@@ -133,5 +145,40 @@ describe('App Component', () => {
     });
     const results = await axe(container);
     expect(results.violations).toEqual([]);
+    window.history.replaceState({}, '', '/');
+  }, 15000);
+
+  it('omits inline Personalize your plan card and recalculates verdicts, briefing, and routine via sidebar Family Profile modal', async () => {
+    window.history.replaceState({}, '', '/?mode=demo');
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Select Mumbai (Moderate -> healthy_adult vs child verdicts) and confirm inline card is absent
+    await user.selectOptions(screen.getByLabelText(/Demo City/i), 'mumbai');
+    expect(screen.queryByRole('heading', { name: /Personalize your plan/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Update my plan/i })).not.toBeInTheDocument();
+
+    // Personalize household and commute mode via sidebar Family Profile modal
+    const profileBtn = screen.getAllByRole('button', { name: 'Family Profile' })[0];
+    await user.click(profileBtn);
+    await waitFor(() => expect(screen.getByRole('dialog', { name: /Family Smog Profile/i })).toBeInTheDocument(), { timeout: 5000 });
+
+    await user.selectOptions(screen.getByLabelText(/^Vulnerability$/i), 'child');
+    await user.selectOptions(screen.getByLabelText(/^Commute Mode$/i), 'walk');
+    await user.click(screen.getByRole('button', { name: /Save Profile/i }));
+
+    await waitFor(() => expect(screen.getByText(/Profile saved successfully/i)).toBeInTheDocument());
+    expect(JSON.parse(window.localStorage.getItem('saans_user_profile_v1') || '{}')).toMatchObject({
+      vulnerability: 'child',
+      commuteMode: 'walk',
+    });
+
+    // Morning Walk verdict updates immediately on Mumbai AQI & checklist updates
+    expect(screen.getByText(/watch sensitive children/i)).toBeInTheDocument();
+
+    // Daily Routine reads updated walk + child profile immediately
+    await user.click(screen.getAllByRole('button', { name: 'Daily Routine' })[0]);
+    await waitFor(() => expect(screen.getByText(/Wear a fitted N95 mask on walks/i)).toBeInTheDocument());
+    window.history.replaceState({}, '', '/');
   }, 15000);
 });

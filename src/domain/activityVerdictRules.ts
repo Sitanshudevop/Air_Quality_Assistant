@@ -29,25 +29,25 @@ function getWalkVerdict(aqi: number, isVuln: boolean, safeWin?: string): Activit
       maskRecommendation: 'N95 respirator required if outdoors',
     };
   }
-  if (aqi > 150) {
+  if (aqi > 150 || (aqi > 100 && isVuln)) {
     return {
       id: 'morning_walk', title: 'Morning Walk', verdict: 'Wait', safeWindow: safeWin,
-      reason: 'High morning stagnation. Defer walking until afternoon solar heating lifts inversion.',
+      reason: 'Elevated haze or sensitive-group risk. Defer walking until afternoon solar heating lifts inversion.',
       maskRecommendation: 'Wear N95 respirator',
     };
   }
   return { id: 'morning_walk', title: 'Morning Walk', verdict: 'Go', reason: 'Air quality is within acceptable bounds for gentle outdoor walking.' };
 }
 
-function getPlaygroundVerdict(aqi: number, safeWin?: string): ActivityVerdictItem {
-  if (aqi > 200) {
+function getPlaygroundVerdict(aqi: number, isVuln: boolean, safeWin?: string): ActivityVerdictItem {
+  if (aqi > 200 || (aqi > 150 && isVuln)) {
     return {
       id: 'kids_playground', title: "Kids' Playground", verdict: 'Avoid', safeWindow: safeWin,
       reason: "Children's elevated breathing rates lead to deep alveolar deposition. Shift to indoor play.",
       maskRecommendation: 'Child-sized certified N95 / KF94',
     };
   }
-  if (aqi > 100) {
+  if (aqi > 100 || (aqi > 80 && isVuln)) {
     return {
       id: 'kids_playground', title: "Kids' Playground", verdict: 'Wait', safeWindow: safeWin,
       reason: 'Moderate air pollution; limit intense cardio games and monitor for coughing.',
@@ -56,15 +56,15 @@ function getPlaygroundVerdict(aqi: number, safeWin?: string): ActivityVerdictIte
   return { id: 'kids_playground', title: "Kids' Playground", verdict: 'Go', reason: 'Air quality allows normal outdoor playground activities.' };
 }
 
-function getExerciseVerdict(aqi: number, safeWin?: string): ActivityVerdictItem {
-  if (aqi > 200) {
+function getExerciseVerdict(aqi: number, isVuln: boolean, safeWin?: string): ActivityVerdictItem {
+  if (aqi > 200 || (aqi > 150 && isVuln)) {
     return {
       id: 'jogging_exercise', title: 'Jogging / Exercise', verdict: 'Avoid', safeWindow: safeWin,
       reason: 'Strenuous cardio bypasses nasal filtration and pulls fine particulates deep into lungs.',
       maskRecommendation: 'Shift workouts indoors near air purifier',
     };
   }
-  if (aqi > 100) {
+  if (aqi > 100 || (aqi > 90 && isVuln)) {
     return {
       id: 'jogging_exercise', title: 'Jogging / Exercise', verdict: 'Wait', safeWindow: safeWin,
       reason: 'Exercise during afternoon hours when surface atmospheric dispersion is at its peak.',
@@ -150,8 +150,8 @@ export function evaluateAllActivityVerdicts(
 ): readonly ActivityVerdictItem[] {
   return [
     getWalkVerdict(aqi, isVuln, safeWin),
-    getPlaygroundVerdict(aqi, safeWin),
-    getExerciseVerdict(aqi, safeWin),
+    getPlaygroundVerdict(aqi, isVuln, safeWin),
+    getExerciseVerdict(aqi, isVuln, safeWin),
     getSchoolRunVerdict(aqi, isVuln),
     getVentilationVerdict(aqi, safeWin),
     getLaundryVerdict(aqi),

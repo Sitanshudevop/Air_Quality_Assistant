@@ -24,16 +24,16 @@ describe('ModeContext and useMode', () => {
     window.localStorage.clear();
   });
 
-  it('provides default demo mode to child components', () => {
+  it('provides default live mode to child components', () => {
     render(
       <ModeProvider>
         <ModeConsumer />
       </ModeProvider>
     );
 
-    expect(screen.getByTestId('mode-value').textContent).toBe('demo');
-    expect(screen.getByTestId('is-demo').textContent).toBe('true');
-    expect(screen.getByTestId('is-live').textContent).toBe('false');
+    expect(screen.getByTestId('mode-value').textContent).toBe('live');
+    expect(screen.getByTestId('is-demo').textContent).toBe('false');
+    expect(screen.getByTestId('is-live').textContent).toBe('true');
   });
 
   it('supports initialMode override prop', () => {

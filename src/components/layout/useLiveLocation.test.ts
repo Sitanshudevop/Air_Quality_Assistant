@@ -6,11 +6,13 @@ import * as geocoding from '../../services/geocoding.js';
 import * as airQuality from '../../services/airQuality.js';
 import * as forecast from '../../services/forecast.js';
 import * as geolocation from '../../services/geolocation.js';
+import { saveLiveLocation } from '../../services/savedLocation.js';
 import { useLiveLocation } from './useLiveLocation.js';
 
 describe('useLiveLocation', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    window.localStorage.clear();
   });
 
   afterEach(() => {
@@ -143,5 +145,22 @@ describe('useLiveLocation', () => {
     });
     expect(result.current.isLocating).toBe(false);
     expect(result.current.statusMsg.length).toBeGreaterThan(0);
+  });
+
+  it('restores saved live city from localStorage when autoRestore is true without calling geolocation', async () => {
+    saveLiveLocation(26.85, 80.95, 'Lucknow, UP');
+    const geoSpy = vi.spyOn(geolocation, 'getCurrentPosition');
+    vi.spyOn(airQuality, 'fetchAirQuality').mockResolvedValueOnce({
+      latitude: 26.85, longitude: 80.95, currentAqi: 210, currentCategory: 'Poor', dominantPollutant: 'PM2.5',
+      isEstimate: true, pollutants: { pm2_5: 92 }, hourly: [], source: 'Open-Meteo CAMS', fetchedAt: '2026-11-29T00:00:00Z',
+    });
+    vi.spyOn(forecast, 'fetchForecast').mockResolvedValueOnce(null as never);
+    const onLiveData = vi.fn();
+
+    renderHook(() =>
+      useLiveLocation({ onLiveData, onManualReading: vi.fn(), autoRestore: true })
+    );
+    await vi.waitFor(() => expect(onLiveData).toHaveBeenCalledWith(expect.objectContaining({ currentAqi: 210 }), null, 'Lucknow, UP'));
+    expect(geoSpy).not.toHaveBeenCalled();
   });
 });

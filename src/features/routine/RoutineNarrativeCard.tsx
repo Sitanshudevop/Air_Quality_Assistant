@@ -3,7 +3,6 @@ import type { ReactElement } from 'react';
 import type { AqiCategory, RoutineItem } from '../../domain/types.js';
 import type { NarratePlanResult, Provenance } from '../../../shared/types.js';
 import { ProvenanceBadge } from '../../components/ui/ProvenanceBadge.js';
-import { Button } from '../../components/ui/Button.js';
 
 /** Props for RoutineNarrativeCard component. */
 export interface RoutineNarrativeCardProps {
@@ -51,9 +50,6 @@ export function RoutineNarrativeCard({
         </h3>
         <div className="flex flex-wrap items-center gap-2">
           <ProvenanceBadge provenance={provenance} onRetry={onGenerate} isRetrying={isLoading} />
-          <Button variant="outline" size="sm" onClick={onGenerate} disabled={isLoading}>
-            {isLoading ? 'Summarizing...' : 'AI Narrate Plan'}
-          </Button>
         </div>
       </div>
 

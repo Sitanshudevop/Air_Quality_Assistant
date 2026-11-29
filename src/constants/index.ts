@@ -46,6 +46,7 @@ export const APP_LOCAL_STORAGE_KEYS = [
   'saans_chat_history_v1',
   'saans_tour_completed',
   'saans_operating_mode',
+  'saans_saved_location_v1',
 ] as const;
 
 /** Standard error messages returned by API. */

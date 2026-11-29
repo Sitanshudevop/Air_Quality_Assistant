@@ -4,12 +4,16 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import * as aiService from '../../services/ai.js';
+import { resetAiCallStatus, setAiCallStatus } from '../../services/aiStatus.js';
+import { clearAiTaskCache } from '../../services/aiTaskCache.js';
 import { RoutineView } from './RoutineView.js';
 import { mapStoredProfileToDomain } from './routineUtils.js';
 
 describe('RoutineView & RoutineUtils', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    resetAiCallStatus();
+    clearAiTaskCache();
   });
 
   it('normalizes two-wheeler hyphenated commuteMode and renders all 8 time blocks', () => {
@@ -39,11 +43,25 @@ describe('RoutineView & RoutineUtils', () => {
     expect(drawerBtns[0]).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText(/Rationale:/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /AI Narrate Plan/i }));
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => {
       expect(screen.getByText('Custom Gemini narrative for Delhi.')).toBeInTheDocument();
     });
-    expect(screen.getByText(/Gemini live/i)).toBeInTheDocument();
+    expect(screen.getByText('AI: live')).toBeInTheDocument();
+  });
+
+  it('auto-fetches live routine narrative on mount when live AI is configured', async () => {
+    setAiCallStatus('live');
+    vi.spyOn(aiService, 'getAiResponse').mockResolvedValueOnce({
+      task: 'narrate-plan',
+      result: { narrative: 'Auto-loaded Gemini routine plan.', recommendations: ['Run HEPA purifier'] },
+      provenance: { source: 'gemini', model: 'gemini-3.5-flash-lite', cached: false },
+    });
+
+    render(<RoutineView aqi={320} category="Very Poor" cityName="Delhi" />);
+    await waitFor(() => expect(screen.getByText('Auto-loaded Gemini routine plan.')).toBeInTheDocument());
+    expect(screen.getByText('AI: live')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
   });
 
   it('passes household userPreferences to narrate-plan AI task context', async () => {
@@ -60,7 +78,7 @@ describe('RoutineView & RoutineUtils', () => {
         profile={{ vulnerabilities: ['child'], commuteMode: 'metro', hasPurifier: true, cookingFuel: 'induction' }}
       />
     );
-    await userEvent.click(screen.getByRole('button', { name: /AI Narrate Plan/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(spy).toHaveBeenCalled());
     expect(spy.mock.calls[0]?.[0]?.context?.userPreferences).toEqual({
       vulnerability: 'child',

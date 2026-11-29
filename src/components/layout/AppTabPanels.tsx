@@ -31,11 +31,10 @@ export interface AppTabPanelsProps {
   readonly onFocusSearch: () => void;
   readonly onUseLocation?: () => void;
   readonly onManualReading?: () => void;
-  readonly onProfileUpdated?: (profile: StoredProfile) => void;
 }
 
 function TodayPanel(p: AppTabPanelsProps): ReactElement {
-  const { conditions, routineItems, onFocusSearch, onLaunchDemo, onProfileUpdated } = p;
+  const { conditions, routineItems, onFocusSearch, onLaunchDemo } = p;
   const showOutlook = conditions.status === 'ready' && conditions.hourlyPoints.length > 0;
   return (
     <>
@@ -58,7 +57,6 @@ function TodayPanel(p: AppTabPanelsProps): ReactElement {
         onUseLocation={p.onUseLocation}
         onManualReading={p.onManualReading}
         onLaunchDemo={onLaunchDemo}
-        onProfileUpdated={onProfileUpdated}
       />
       {showOutlook && <HourlyOutlook points={conditions.hourlyPoints} />}
       <PrintPlan cityName={conditions.cityName} aqi={conditions.aqi} category={conditions.category} routineItems={routineItems} />

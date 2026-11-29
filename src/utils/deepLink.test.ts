@@ -3,21 +3,23 @@ import { describe, it, expect } from 'vitest';
 import { buildDeepLinkUrl, parseDeepLinkParams } from './deepLink.js';
 
 describe('deepLink utility', () => {
-  it('parses valid allowlisted tab, persona, and template query params', () => {
-    const parsed = parseDeepLinkParams('?tab=community&persona=school_rwa&template=school');
+  it('parses valid allowlisted tab, persona, template, and mode query params', () => {
+    const parsed = parseDeepLinkParams('?tab=community&persona=school_rwa&template=school&mode=demo');
     expect(parsed).toEqual({
       tab: 'community',
       persona: 'school_rwa',
       template: 'school',
+      mode: 'demo',
     });
   });
 
   it('safely ignores invalid or injected query params without throwing', () => {
-    const parsed = parseDeepLinkParams('?tab=<script>&persona=admin&template=../../etc/passwd');
+    const parsed = parseDeepLinkParams('?tab=<script>&persona=admin&template=../../etc/passwd&mode=root');
     expect(parsed).toEqual({
       tab: undefined,
       persona: undefined,
       template: undefined,
+      mode: undefined,
     });
   });
 

@@ -4,7 +4,6 @@ import type { MaskType, TransportMode, VulnerabilityGroup } from '../../domain/t
 import type { ExplainImpactResult, Provenance } from '../../../shared/types.js';
 import { useAiTask } from '../../hooks/useAiTask.js';
 import { ProvenanceBadge } from '../../components/ui/ProvenanceBadge.js';
-import { Button } from '../../components/ui/Button.js';
 import { ComparisonCard } from './ComparisonCard.js';
 import {
   buildImpactFacts,
@@ -61,9 +60,6 @@ function ImpactAiBox(props: {
         <h3 className="text-sm font-bold">Grounded Impact Explanation</h3>
         <div className="flex flex-wrap items-center gap-2">
           <ProvenanceBadge provenance={props.provenance} onRetry={props.onTrigger} isRetrying={props.isLoading} />
-          <Button size="sm" variant="outline" onClick={props.onTrigger} disabled={props.isLoading}>
-            {props.isLoading ? 'Explaining...' : 'Explain with AI'}
-          </Button>
         </div>
       </div>
       <p className="text-xs font-medium text-neutral-900 dark:text-neutral-100 leading-relaxed">

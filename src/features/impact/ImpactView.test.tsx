@@ -4,6 +4,8 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import * as aiService from '../../services/ai.js';
+import { resetAiCallStatus, setAiCallStatus } from '../../services/aiStatus.js';
+import { clearAiTaskCache } from '../../services/aiTaskCache.js';
 import { ImpactView } from './ImpactView.js';
 import { buildImpactFacts, clampDistanceKm, evaluateImpactScenarios } from './impactUtils.js';
 import { verifyNumericGrounding } from '../../../server/grounding.js';
@@ -11,6 +13,8 @@ import { verifyNumericGrounding } from '../../../server/grounding.js';
 describe('ImpactView & ComparisonCard', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    resetAiCallStatus();
+    clearAiTaskCache();
   });
 
   it('shows 0% delta for identical options and recalculates on mask/distance change', async () => {
@@ -42,7 +46,7 @@ describe('ImpactView & ComparisonCard', () => {
     await user.click(btns[0]);
     expect(screen.getByText(/Not medical advice/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Explain with AI/i }));
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => {
       expect(screen.getByText('Metro with N95 cuts exposure sharply.')).toBeInTheDocument();
     });
@@ -62,7 +66,7 @@ describe('ImpactView & ComparisonCard', () => {
     await user.selectOptions(screen.getByLabelText('Transport Mode', { selector: '#opt1-mode' }), 'walk');
     expect(screen.getByText(/Option A: Walking/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Explain with AI/i }));
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(screen.getByText('Metro cuts exposure.')).toBeInTheDocument());
     expect(screen.getByText('Option B: 0.18 ug dose (-99.2%)')).toBeInTheDocument();
 
@@ -81,11 +85,21 @@ describe('ImpactView & ComparisonCard', () => {
     const facts = buildImpactFacts(results, 66);
     const base = results[0];
     const opt = results[1];
-    expect(
-      verifyNumericGrounding({
-        text: `Metro with N95 reduces dose by ${Math.abs(opt.relativeDoseChangePct)}% (${opt.inhaledDoseUg} ug vs ${base.inhaledDoseUg} ug) and saves ${Math.abs(opt.co2eDeltaGrams)}g CO2e (${opt.co2eGrams}g vs ${base.co2eGrams}g).`,
-        facts,
-      })
-    ).toBe(true);
+    expect(verifyNumericGrounding({
+      text: `Metro with N95 reduces dose by ${Math.abs(opt.relativeDoseChangePct)}% (${opt.inhaledDoseUg} ug vs ${base.inhaledDoseUg} ug) and saves ${Math.abs(opt.co2eDeltaGrams)}g CO2e (${opt.co2eGrams}g vs ${base.co2eGrams}g).`,
+      facts,
+    })).toBe(true);
+  });
+
+  it('auto-fetches grounded impact explanation on mount when live AI is configured', async () => {
+    setAiCallStatus('live');
+    vi.spyOn(aiService, 'getAiResponse').mockResolvedValueOnce({
+      task: 'explain-impact',
+      result: { explanation: 'Auto-loaded impact insight.', healthAdvice: 'Use N95 outdoors.' },
+      provenance: { source: 'gemini', model: 'gemini-3.5-flash-lite', cached: false },
+    });
+    render(<ImpactView aqi={320} pm25={200} cityName="Delhi" />);
+    await waitFor(() => expect(screen.getByText('Auto-loaded impact insight.')).toBeInTheDocument());
+    expect(screen.getByText('AI: live')).toBeInTheDocument();
   });
 });

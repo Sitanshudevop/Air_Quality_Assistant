@@ -98,9 +98,6 @@ export function CommunityNoticeCard({ cityName, aqi, category, template, persona
         <h3 className="text-sm font-bold">WhatsApp &amp; Notice Board Circular</h3>
         <div className="flex flex-wrap items-center gap-2">
           <ProvenanceBadge provenance={ai.provenance} onRetry={() => void ai.trigger()} isRetrying={ai.isLoading} />
-          <Button size="sm" variant="outline" onClick={() => void ai.trigger()} disabled={ai.isLoading}>
-            {ai.isLoading ? 'Drafting...' : 'Draft with AI'}
-          </Button>
         </div>
       </div>
 

@@ -16,28 +16,23 @@ import { useLiveLocation } from './components/layout/useLiveLocation.js';
 import { AppTabPanels } from './components/layout/AppTabPanels.js';
 import { mapStoredProfileToDomain } from './features/routine/routineUtils.js';
 import { checkAiStatus } from './services/ai.js';
+import { clearAiTaskCache } from './services/aiTaskCache.js';
+import { getProfile } from './services/profile.js';
+import type { StoredProfile } from './services/profile.types.js';
 import { parseDeepLinkParams } from './utils/deepLink.js';
 
 const GuidedTour = lazy(() => import('./features/onboarding/GuidedTour.js').then((m) => ({ default: m.GuidedTour })));
 const ProfileWizard = lazy(() => import('./features/onboarding/ProfileWizard.js').then((m) => ({ default: m.ProfileWizard })));
 
-function schedulePostPaint(task: () => void): () => void {
-  if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
-    const id = window.requestIdleCallback(task);
-    return () => window.cancelIdleCallback(id);
-  }
-  const timer = setTimeout(task, 0);
-  return () => clearTimeout(timer);
-}
-
 function AppModals(props: {
   isTourOpen: boolean; isProfileOpen: boolean;
   onCloseTour: () => void; onCloseProfile: () => void;
+  onProfileUpdated: (p: StoredProfile) => void;
 }): ReactElement {
   return (
     <Suspense fallback={null}>
       {props.isTourOpen && <GuidedTour isOpen={props.isTourOpen} onClose={props.onCloseTour} />}
-      {props.isProfileOpen && <ProfileWizard isOpen={props.isProfileOpen} onClose={props.onCloseProfile} />}
+      {props.isProfileOpen && <ProfileWizard isOpen={props.isProfileOpen} onClose={props.onCloseProfile} onProfileUpdated={props.onProfileUpdated} />}
     </Suspense>
   );
 }
@@ -54,22 +49,38 @@ function AppShell(): ReactElement {
   const [liveData, setLiveData] = useState<{ aq: AirQualityData; label: string } | null>(null);
   const [liveForecast, setLiveForecast] = useState<ForecastData | null>(null);
   const [manualData, setManualData] = useState<ManualAirQualityData | null>(null);
+  const [savedProfile, setSavedProfile] = useState<StoredProfile>(() => getProfile());
+  const [customDemoProfile, setCustomDemoProfile] = useState<StoredProfile | null>(null);
   const [profileVer, setProfileVer] = useState<number>(0);
+
+  const handleProfileUpdated = (updated: StoredProfile): void => {
+    setSavedProfile(updated);
+    if (isDemo) setCustomDemoProfile(updated);
+    clearAiTaskCache();
+    setProfileVer((v) => v + 1);
+  };
+
+  const handleSelectDemoPersona = (personaId: DemoPersonaId): void => {
+    setDemoPersonaId(personaId);
+    setCustomDemoProfile(null);
+    setProfileVer((v) => v + 1);
+  };
 
   useEffect(() => {
     const controller = new AbortController();
-    const cancel = schedulePostPaint(() => { void checkAiStatus(controller.signal); });
-    return () => { cancel(); controller.abort(); };
+    void checkAiStatus(controller.signal);
+    return () => { controller.abort(); };
   }, []);
 
   const liveState = useLiveLocation({
     onLiveData: (aq, fc, label) => { setLiveData({ aq, label }); setLiveForecast(fc); setManualData(null); },
     onManualReading: (reading) => setManualData(reading),
     onSwitchToLive: () => { if (isDemo) setMode('live'); },
+    autoRestore: !isDemo,
   });
 
   const conditions = resolveActiveConditions({ isDemo, demoCityId, liveData, liveForecast, manualData });
-  const profile = resolveEffectiveProfile(isDemo, demoPersonaId);
+  const profile = isDemo ? (customDemoProfile ?? resolveEffectiveProfile(true, demoPersonaId)) : savedProfile;
   const domainProfile = mapStoredProfileToDomain(profile);
   const routineItems = conditions.category ? generateRoutine(conditions.category, domainProfile) : [];
   const handleToggleTheme = (): void => { const n = !isDark; setIsDark(n); document.documentElement.classList.toggle('dark', n); };
@@ -91,7 +102,7 @@ function AppShell(): ReactElement {
         <main id="main-content" tabIndex={-1} className="flex flex-col gap-5 focus:outline-none">
           <LocationBar
             isDemo={isDemo} demoCityId={demoCityId} demoPersonaId={demoPersonaId}
-            onSelectDemoCity={setDemoCityId} onSelectDemoPersona={setDemoPersonaId}
+            onSelectDemoCity={setDemoCityId} onSelectDemoPersona={handleSelectDemoPersona}
             onLiveData={(aq, fc, label) => { setLiveData({ aq, label }); setLiveForecast(fc); setManualData(null); }}
             onManualReading={(reading) => setManualData(reading)} liveState={liveState}
           />
@@ -101,12 +112,11 @@ function AppShell(): ReactElement {
             demoPersonaId={demoPersonaId} communityTemplate={initialLink.template}
             onLaunchDemo={() => setMode('demo')} onFocusSearch={focusSearch}
             onUseLocation={liveState.onGeo} onManualReading={liveState.onToggleManual}
-            onProfileUpdated={() => setProfileVer((v) => v + 1)}
           />
         </main>
         <AppFooter />
       </BentoShell>
-      <AppModals isTourOpen={isTourOpen} isProfileOpen={isProfileOpen} onCloseTour={() => setIsTourOpen(false)} onCloseProfile={() => setIsProfileOpen(false)} />
+      <AppModals isTourOpen={isTourOpen} isProfileOpen={isProfileOpen} onCloseTour={() => setIsTourOpen(false)} onCloseProfile={() => setIsProfileOpen(false)} onProfileUpdated={handleProfileUpdated} />
     </>
   );
 }
@@ -117,7 +127,8 @@ function AppShell(): ReactElement {
  * @returns React application element.
  */
 export function App(): ReactElement {
+  const initialMode = typeof window !== 'undefined' ? parseDeepLinkParams(window.location.search).mode : undefined;
   return (
-    <ModeProvider><AppShell /></ModeProvider>
+    <ModeProvider initialMode={initialMode}><AppShell /></ModeProvider>
   );
 }

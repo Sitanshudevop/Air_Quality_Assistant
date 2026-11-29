@@ -33,12 +33,15 @@ function getCommuteGuidance(aqi: number): string {
   return 'Normal commute conditions. Sensitive groups should wear light protection in high-traffic corridors.';
 }
 
-function getSchoolAdvice(aqi: number): string {
+function getSchoolAdvice(aqi: number, isVuln = false): string {
   if (aqi > 300) {
     return 'Outdoor morning assemblies and sports periods must be cancelled. Keep school bus windows firmly shut.';
   }
   if (aqi > 200) {
     return 'Outdoor athletic training should be moved indoors. Children should wear certified child-fit respirators in transit.';
+  }
+  if (aqi > 100 && isVuln) {
+    return 'Limit dusty playground sprints and watch sensitive children for cough during roadside pickup.';
   }
   return 'Outdoor school activities and playtime permitted without health restrictions.';
 }
@@ -68,13 +71,20 @@ function getActionChecklist(aqi: number, isVuln: boolean): readonly string[] {
     return [
       'Wear an N95 respirator during commute and active outdoor transit.',
       'Run indoor air purifier on auto mode and restrict window flushing to 13:00 - 15:00.',
-      'Avoid high-intensity aerobic exercise outdoors; substitute with indoor light mobility.',
+      isVuln ? 'Shift vulnerable family members indoors with filtered air and defer outdoor errands past noon.' : 'Avoid high-intensity aerobic exercise outdoors; substitute with indoor light mobility.',
+    ];
+  }
+  if (aqi > 50 && isVuln) {
+    return [
+      'Prefer midday ventilation windows and seal windows during evening traffic haze.',
+      'Choose shaded side streets and N95 masks near heavy diesel corridors for vulnerable members.',
+      'Replace strenuous morning outdoor workouts with indoor light activity.',
     ];
   }
   return [
     'Good ambient air: open windows for natural morning cross-ventilation.',
     'Ideal conditions for outdoor walks, exercise, and children playground activities.',
-    'No personal respirator required for healthy individuals.',
+    isVuln ? 'Monitor sensitive family members if haze builds near evening traffic.' : 'No personal respirator required for healthy individuals.',
   ];
 }
 
@@ -88,7 +98,7 @@ export function generateMorningBriefing(options: MorningBriefingOptions): Mornin
   const { city, aqi, category, vulnerability = 'healthy_adult', hourlyPoints } = options;
   const isVuln = vulnerability !== 'healthy_adult';
   const commuteSafety = getCommuteGuidance(aqi);
-  const schoolAdvice = getSchoolAdvice(aqi);
+  const schoolAdvice = getSchoolAdvice(aqi, isVuln);
   const eveningPeak = getEveningPeak(hourlyPoints);
   const checklist = getActionChecklist(aqi, isVuln);
 

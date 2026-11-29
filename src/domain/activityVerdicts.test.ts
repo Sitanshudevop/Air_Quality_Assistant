@@ -52,4 +52,12 @@ describe('Activity Verdicts Domain Engine', () => {
     expect(walk?.safeWindow).toContain('14:00');
     expect(walk?.safeWindow).toContain('140');
   });
+
+  it('applies stricter Wait/Avoid verdicts in Moderate-Poor AQI for vulnerable groups', () => {
+    const adultMod = evaluateActivityVerdicts(135, 'healthy_adult');
+    const childMod = evaluateActivityVerdicts(135, 'child');
+    expect(adultMod.find((v) => v.id === 'morning_walk')?.verdict).toBe('Go');
+    expect(childMod.find((v) => v.id === 'morning_walk')?.verdict).toBe('Wait');
+    expect(childMod.find((v) => v.id === 'kids_playground')?.verdict).toBe('Wait');
+  });
 });

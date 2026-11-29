@@ -69,7 +69,7 @@ describe('Tier 3: Pairwise & Cross-Feature Combinations', () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-forwarded-for': '198.51.100.20'
+          'x-vercel-forwarded-for': '198.51.100.20'
         },
         body: payload
       });

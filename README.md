@@ -75,15 +75,15 @@ flowchart TD
 
 ---
 
-## 4. Operating Modes: Demo Mode vs. Live Mode
+## 4. Operating Modes: Live Mode vs. Demo Mode
 
-| Dimension | Demo Mode (Default 1-Click) | Live Mode (Real-World) |
+| Dimension | Live Mode (Default) | Demo Mode (1-Click / `?mode=demo`) |
 | :--- | :--- | :--- |
-| **First-Load Experience** | Default first paint (instant, zero network or key required). | Activated via City Search or *"Use My Location"*. |
-| **Data Source** | Curated, frozen historical snapshots: Delhi (Severe), Lucknow (Poor), Mumbai (Moderate), Bengaluru (Satisfactory). | Live Open-Meteo Air Quality, Forecast, and Geocoding APIs. |
-| **Location Privacy** | None required; uses frozen city coordinates. | Browser geolocation rounded to 2 decimal places ($\approx 1.1\text{ km}$ precision); names/exact coordinates never sent over network. |
-| **Network Failure Handling** | Completely offline-resilient; zero network dependency. | Gracefully offers manual entry (*"Enter your purifier or app reading"*), clearly labeled `user-entered reading`. |
-| **Banner Notice** | Persistent banner: *"Demo mode: sample air-quality data. AI answers are live."* | Mode switch indicator with instant toggle back to Demo. |
+| **First-Load Experience** | Default cold-start mode: restores a previously saved city or shows a clean Live empty state (never calls geolocation until clicked). | Activated via **"Try the demo"**, top mode pill, or `?mode=demo` URL parameter (instant, zero network or API key required). |
+| **Data Source** | Live Open-Meteo Air Quality, Forecast, and Geocoding APIs. | Curated, frozen historical snapshots: Delhi (Severe), Lucknow (Poor), Mumbai (Moderate), Bengaluru (Satisfactory). |
+| **Location Privacy** | Saved coordinates and geolocation are rounded to 2 decimal places ($\approx 1.1\text{ km}$ precision); names/exact coordinates never sent to AI servers. | None required; uses frozen city coordinates. |
+| **Network Failure Handling** | Gracefully offers manual entry (*"Enter your purifier or app reading"*), clearly labeled `user-entered reading`. | Completely offline-resilient; zero network dependency. |
+| **Banner Notice** | Clean mode switch indicator with 1-click toggle to Demo. | Persistent banner: *"Demo mode: sample air-quality data. AI answers are live."* |
 
 ---
 

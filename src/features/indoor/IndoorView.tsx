@@ -6,7 +6,6 @@ import type { StoredProfile } from '../../services/profile.types.js';
 import { useAiTask } from '../../hooks/useAiTask.js';
 import { mapStoredProfileToDomain } from '../routine/routineUtils.js';
 import { ProvenanceBadge } from '../../components/ui/ProvenanceBadge.js';
-import { Button } from '../../components/ui/Button.js';
 import { CadrCalculator } from './CadrCalculator.js';
 import { CorsiRosenthalGuide } from './CorsiRosenthalGuide.js';
 import { INDOOR_ROOM_TABS, type IndoorRoomTabId } from './indoorData.js';
@@ -45,9 +44,6 @@ function IndoorAiTipsCard(props: {
         <h3 className="text-sm font-bold">AI Room Tips ({props.roomLabel})</h3>
         <div className="flex flex-wrap items-center gap-2">
           <ProvenanceBadge provenance={props.provenance} onRetry={props.onTrigger} isRetrying={props.isLoading} />
-          <Button size="sm" variant="outline" onClick={props.onTrigger} disabled={props.isLoading}>
-            {props.isLoading ? 'Loading...' : 'Get AI Tips'}
-          </Button>
         </div>
       </div>
       <ul className="list-disc list-inside text-xs text-neutral-700 dark:text-neutral-300 space-y-1">

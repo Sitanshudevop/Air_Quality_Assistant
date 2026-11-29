@@ -3,10 +3,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useAiTask } from './useAiTask.js';
 import * as aiService from '../services/ai.js';
+import { resetAiCallStatus, setAiCallStatus } from '../services/aiStatus.js';
+import { clearAiTaskCache } from '../services/aiTaskCache.js';
 
 describe('useAiTask Hook', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    resetAiCallStatus();
+    clearAiTaskCache();
   });
 
   it('starts in rules provenance and updates data on trigger and retry', async () => {
@@ -89,5 +93,29 @@ describe('useAiTask Hook', () => {
     // Changed facts under same aqi and city triggers a refetch
     rerender({ facts: ['Fact B'] });
     await waitFor(() => expect(spy).toHaveBeenCalledTimes(2));
+  });
+
+  it('auto-fetches on mount when aiStatus is live and serves subsequent mounts from client cache', async () => {
+    setAiCallStatus('live');
+    const spy = vi.spyOn(aiService, 'getAiResponse').mockResolvedValue({
+      task: 'indoor-tips',
+      result: { tips: ['Auto-fetched live tip'], urgency: 'high' },
+      provenance: { source: 'gemini', model: 'gemini-3.5-flash-lite', cached: false },
+    });
+
+    const first = renderHook(() =>
+      useAiTask({ task: 'indoor-tips', context: { aqi: 300, city: 'Delhi', facts: ['Room: Bedroom'] } })
+    );
+    await waitFor(() => expect(first.result.current.provenance.source).toBe('gemini'));
+    expect(spy).toHaveBeenCalledTimes(1);
+    first.unmount();
+
+    // Second mount with identical inputs returns cached live result with zero API calls
+    const second = renderHook(() =>
+      useAiTask({ task: 'indoor-tips', context: { aqi: 300, city: 'Delhi', facts: ['Room: Bedroom'] } })
+    );
+    expect(second.result.current.provenance.source).toBe('gemini');
+    expect(second.result.current.provenance.cached).toBe(true);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });

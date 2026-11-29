@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { debounce, type DebouncedFunction } from '../../services/debounce.js';
 import { getCurrentPosition, handleGeolocationDenied } from '../../services/geolocation.js';
 import { createManualReading, saveManualReading, type ManualAirQualityData } from '../../services/manualReading.js';
+import { loadSavedLiveLocation } from '../../services/savedLocation.js';
 import type { AirQualityData, ForecastData, GeocodingLocation } from '../../services/openMeteo.types.js';
 import { executeCoordsFetch, executeLocationSearch } from './liveLocationHelpers.js';
 
@@ -60,31 +61,48 @@ function useCoordsLoader(opts: {
   setShowManual: (v: boolean) => void;
 }): (lat: number, lon: number, label: string, resolveCity?: boolean) => Promise<void> {
   const dataAbortRef = useRef<AbortController | null>(null);
+  const optsRef = useRef(opts);
+  useEffect(() => { optsRef.current = opts; });
   useEffect(() => () => { dataAbortRef.current?.abort(); }, []);
-  return async (lat: number, lon: number, label: string, resolveCity = false): Promise<void> => {
+  return useCallback(async (lat: number, lon: number, label: string, resolveCity = false): Promise<void> => {
     dataAbortRef.current?.abort();
     const c = new AbortController();
     dataAbortRef.current = c;
-    opts.onSwitchToLive?.();
-    opts.setStatusMsg(resolveCity ? 'Fetching live air quality for your location...' : `Fetching live air quality for ${label}...`);
+    const cur = optsRef.current;
+    cur.onSwitchToLive?.();
+    cur.setStatusMsg(resolveCity ? 'Fetching live air quality for your location...' : `Fetching live air quality for ${label}...`);
     await executeCoordsFetch({
-      lat, lon, label, signal: c.signal, resolveCityFromCoords: resolveCity, onLiveData: opts.onLiveData,
-      onSuccess: (msg) => { opts.setStatusMsg(msg); opts.setResults([]); opts.setShowManual(false); },
-      onErrorFallback: (msg) => { opts.setStatusMsg(msg); opts.setShowManual(true); },
+      lat, lon, label, signal: c.signal, resolveCityFromCoords: resolveCity, onLiveData: cur.onLiveData,
+      onSuccess: (msg) => { optsRef.current.setStatusMsg(msg); optsRef.current.setResults([]); optsRef.current.setShowManual(false); },
+      onErrorFallback: (msg) => { optsRef.current.setStatusMsg(msg); optsRef.current.setShowManual(true); },
     });
-  };
+  }, []);
+}
+
+function useSavedLocationRestore(
+  autoRestore: boolean | undefined,
+  loadCoords: (lat: number, lon: number, label: string, resolveCity?: boolean) => Promise<void>
+): void {
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    if (!autoRestore || restoredRef.current) return;
+    restoredRef.current = true;
+    const saved = loadSavedLiveLocation();
+    if (saved) void loadCoords(saved.lat, saved.lon, saved.label);
+  }, [autoRestore, loadCoords]);
 }
 
 /**
  * Manages debounced city search, reverse-geocoded geolocation, and manual AQI fallback.
  *
- * @param opts - Live data, manual reading, and optional mode switch callbacks.
+ * @param opts - Live data, manual reading, and optional mode switch / restore callbacks.
  * @returns Shared live location state and handlers.
  */
 export function useLiveLocation(opts: {
   onLiveData: (aq: AirQualityData, fc: ForecastData | null, label: string) => void;
   onManualReading: (reading: ManualAirQualityData) => void;
   onSwitchToLive?: () => void;
+  autoRestore?: boolean;
 }): LiveLocationState {
   const [query, setQuery] = useState<string>('');
   const [results, setResults] = useState<GeocodingLocation[]>([]);
@@ -94,6 +112,7 @@ export function useLiveLocation(opts: {
   const [manualAqi, setManualAqi] = useState<string>('180');
   const { runSearch, debouncedRef, cancelSearch } = useDebouncedSearch(setResults, setStatusMsg, setShowManual);
   const loadCoords = useCoordsLoader({ onLiveData: opts.onLiveData, onSwitchToLive: opts.onSwitchToLive, setStatusMsg, setResults, setShowManual });
+  useSavedLocationRestore(opts.autoRestore, loadCoords);
 
   const handleGeo = async (): Promise<void> => {
     opts.onSwitchToLive?.();

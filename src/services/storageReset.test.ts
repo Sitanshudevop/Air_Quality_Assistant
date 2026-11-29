@@ -23,9 +23,9 @@ describe('Mode, Tour Chaos & Full clearProfile() Purge', () => {
   });
 
   it('recovers safely from tampered operating mode and tour keys', () => {
-    for (const badMode of ['admin', '{"__proto__":1}', '', 'LIVE']) {
+    for (const badMode of ['admin', '{"__proto__":1}', '', 'DEMO']) {
       window.localStorage.setItem(MODE_STORAGE_KEY, badMode);
-      expect(loadModePreference()).toBe('demo');
+      expect(loadModePreference()).toBe('live');
     }
     for (const badTour of ['false', '1', '{}', '{"__proto__":1}']) {
       window.localStorage.setItem('saans_tour_completed', badTour);
@@ -40,7 +40,7 @@ describe('Mode, Tour Chaos & Full clearProfile() Purge', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceeded');
     });
-    expect(loadModePreference()).toBe('demo');
+    expect(loadModePreference()).toBe('live');
     expect(() => skipTour()).not.toThrow();
     expect(isTourCompleted()).toBe(true);
   });

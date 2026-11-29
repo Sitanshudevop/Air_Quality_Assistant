@@ -799,13 +799,13 @@ export function registerTier1ApplicationFeatures(options = {}) {
   // Feature 13: Dual Mode State Manager (M2, prompt.md §24-25)
   // =========================================================================
   describe('Feature 13: Dual Mode State Manager', () => {
-    it('F13-T1-01: Demo Mode is Default Initial Experience', async (t) => {
+    it('F13-T1-01: Live Mode is Default Initial Experience', async (t) => {
       const mod = await loadModuleSafe('src/state/mode.ts');
       if (!mod || !mod.DEFAULT_MODE) {
         t.skip('Pending implementation of src/state/mode.ts');
         return;
       }
-      assert.strictEqual(mod.DEFAULT_MODE, 'demo');
+      assert.strictEqual(mod.DEFAULT_MODE, 'live');
     });
 
     it('F13-T1-02: Mode Toggle Transitions between Live and Demo', async (t) => {

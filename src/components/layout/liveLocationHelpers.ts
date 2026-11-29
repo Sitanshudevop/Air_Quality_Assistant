@@ -2,6 +2,7 @@
 import { fetchAirQuality } from '../../services/airQuality.js';
 import { fetchForecast } from '../../services/forecast.js';
 import { reverseGeocode, searchLocations } from '../../services/geocoding.js';
+import { saveLiveLocation } from '../../services/savedLocation.js';
 import type { AirQualityData, ForecastData, GeocodingLocation } from '../../services/openMeteo.types.js';
 import { getErrorMessage } from '../../utils/error.js';
 import { logError } from '../../utils/logger.js';
@@ -58,6 +59,7 @@ export async function executeCoordsFetch(opts: {
     ]);
     if (opts.signal.aborted) return;
     const cityLabel = resolvedLabel || opts.label;
+    saveLiveLocation(opts.lat, opts.lon, cityLabel);
     opts.onLiveData(aq, fc, cityLabel);
     opts.onSuccess(`Live data loaded for ${cityLabel}`);
   } catch (err) {

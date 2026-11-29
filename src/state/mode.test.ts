@@ -18,8 +18,8 @@ describe('Operating Mode State Manager', () => {
     window.localStorage.clear();
   });
 
-  it('sets demo mode as the default initial experience', () => {
-    expect(DEFAULT_MODE).toBe('demo');
+  it('sets live mode as the default initial experience', () => {
+    expect(DEFAULT_MODE).toBe('live');
   });
 
   it('toggles mode back and forth between demo and live', () => {
@@ -59,11 +59,11 @@ describe('Operating Mode State Manager', () => {
     expect(loadModePreference()).toBe('demo');
   });
 
-  it('resolves corrupted or null values safely to "demo"', () => {
-    expect(resolveMode('corrupted_string')).toBe('demo');
-    expect(resolveMode(null)).toBe('demo');
-    expect(resolveMode(undefined)).toBe('demo');
-    expect(resolveMode('live')).toBe('live');
+  it('resolves corrupted or null values safely to "live"', () => {
+    expect(resolveMode('corrupted_string')).toBe('live');
+    expect(resolveMode(null)).toBe('live');
+    expect(resolveMode(undefined)).toBe('live');
+    expect(resolveMode('demo')).toBe('demo');
   });
 
   it('rounds latitude and longitude coordinates to 2 decimal places', () => {

@@ -4,12 +4,16 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import * as aiService from '../../services/ai.js';
+import { resetAiCallStatus, setAiCallStatus } from '../../services/aiStatus.js';
+import { clearAiTaskCache } from '../../services/aiTaskCache.js';
 import { CommunityKitView } from './CommunityKitView.js';
 import { formatWhatsAppNotice, sanitizeNoticeField, validateEmergencyPhone } from './communityData.js';
 
 describe('CommunityKitView & Notice Sanitization', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    resetAiCallStatus();
+    clearAiTaskCache();
   });
 
   it('updates actions on AQI band transition, sanitizes XSS, and validates phone', async () => {
@@ -47,7 +51,7 @@ describe('CommunityKitView & Notice Sanitization', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     const { container } = render(<CommunityKitView aqi={425} category="Severe" cityName="Delhi" />);
 
-    await user.click(screen.getByRole('button', { name: /Draft with AI/i }));
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(screen.getByText(/School outdoor assembly suspended/i)).toBeInTheDocument());
 
     const copyBtn = screen.getByRole('button', { name: /Copy Notice to Clipboard/i });
@@ -78,5 +82,17 @@ describe('CommunityKitView & Notice Sanitization', () => {
     await user.click(screen.getByRole('button', { name: /Copy Link/i }));
     await waitFor(() => expect(screen.getByText(/Deep link copied to clipboard!/i)).toBeInTheDocument());
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining('tab=community&persona=school_rwa&template=school'));
+  });
+
+  it('auto-drafts community circular on mount when live AI is configured', async () => {
+    setAiCallStatus('live');
+    vi.spyOn(aiService, 'getAiResponse').mockResolvedValueOnce({
+      task: 'community-message',
+      result: { message: 'Auto-drafted community advisory.', urgency: 'high' },
+      provenance: { source: 'gemini', model: 'gemini-3.5-flash-lite', cached: false },
+    });
+    render(<CommunityKitView aqi={340} category="Very Poor" cityName="Delhi" />);
+    await waitFor(() => expect(screen.getByText(/Auto-drafted community advisory/i)).toBeInTheDocument());
+    expect(screen.getByText('AI: live')).toBeInTheDocument();
   });
 });

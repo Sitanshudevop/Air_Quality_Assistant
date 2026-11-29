@@ -34,6 +34,15 @@ describe('Phase B Feature Parity Suite', () => {
     expect(screen.getAllByRole('button', { name: 'Assistant' }).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole('button', { name: 'Community Kit' })).toBeInTheDocument();
 
+    // Default Live Mode entry points on cold render
+    expect(screen.getByPlaceholderText(/Search city/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Use My Location' }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('button', { name: 'Manual AQI' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Try the demo/i })).toBeInTheDocument();
+
+    // Switch to Demo Mode to verify Dashboard Metrics & Outlook
+    await user.click(screen.getByRole('button', { name: /Try the demo/i }));
+
     // Today Dashboard Elements
     expect(screen.getByRole('heading', { level: 2, name: 'Delhi' })).toBeInTheDocument();
     expect(screen.getByText('425')).toBeInTheDocument();
@@ -65,10 +74,8 @@ describe('Phase B Feature Parity Suite', () => {
     expect(screen.getByText(/Disclaimer:/i)).toBeInTheDocument();
     expect(screen.getByTestId('ai-status')).toBeInTheDocument();
 
-    // Switch to Live Mode to verify City Search, Location, and Manual Reading
+    // Toggle back to Live Mode
     await user.click(screen.getByRole('button', { name: /Current mode is/i }));
-    expect(screen.getByPlaceholderText(/Search city/i)).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Use My Location' }).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByRole('button', { name: 'Manual AQI' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Live Air Quality/i })).toBeInTheDocument();
   }, 15000);
 });

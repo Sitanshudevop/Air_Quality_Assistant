@@ -1,4 +1,4 @@
-// Today condition dashboard aggregating hero, morning briefing, verdicts, calibration, metrics, and cleaner hours.
+// Today condition dashboard aggregating hero, morning briefing, verdicts, metrics, and cleaner hours.
 import type { ReactElement } from 'react';
 import type { AqiCategory, VulnerabilityGroup } from '../../domain/types.js';
 import type { DataOrigin, DataStatus } from '../../state/activeConditions.js';
@@ -9,13 +9,11 @@ import { TodayDashboardMeta } from './TodayDashboardMeta.js';
 import { KpiRow } from './KpiRow.js';
 import { MorningBriefingCard } from '../briefing/MorningBriefingCard.js';
 import { ActivityVerdictsCard } from '../verdicts/ActivityVerdictsCard.js';
-import { PersonalizePlanCard } from './PersonalizePlanCard.js';
 import { CleanerHoursCard } from './CleanerHoursCard.js';
 import { PollutantCard, type PollutantValues } from './PollutantCard.js';
 import { BenchmarkComparison } from './BenchmarkComparison.js';
 import { WeatherMixingFactors } from './WeatherMixingFactors.js';
 import type { HourlyAirQualityPoint, WeatherFactors } from '../../services/openMeteo.types.js';
-import type { StoredProfile } from '../../services/profile.types.js';
 
 /** Props for TodayDashboard component. */
 export interface TodayDashboardProps {
@@ -26,7 +24,6 @@ export interface TodayDashboardProps {
   vulnerability?: VulnerabilityGroup; hourlyPoints?: readonly HourlyAirQualityPoint[];
   onFocusSearch?: () => void; onUseLocation?: () => void; onManualReading?: () => void;
   onLaunchDemo?: () => void; onRetry?: () => void; onRefreshCache?: () => void;
-  onProfileUpdated?: (profile: StoredProfile) => void;
 }
 
 function DashboardMetrics(props: {
@@ -84,7 +81,6 @@ function DashboardContent(props: TodayDashboardProps): ReactElement {
         vulnerability={props.vulnerability}
         points={props.hourlyPoints}
       />
-      <PersonalizePlanCard onProfileUpdated={props.onProfileUpdated} />
       <CleanerHoursCard points={props.hourlyPoints} onRefresh={props.onRefreshCache} />
       <DashboardMetrics
         pollutants={props.pollutants}

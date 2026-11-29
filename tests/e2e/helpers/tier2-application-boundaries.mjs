@@ -842,13 +842,13 @@ export function registerTier2ApplicationBoundaries(options = {}) {
       assert.ok(typeof mod.onModeChange === 'function');
     });
 
-    it('F13-T2-04: Corrupted LocalStorage Mode Value Defaults to "demo"', async (t) => {
+    it('F13-T2-04: Corrupted LocalStorage Mode Value Defaults to "live"', async (t) => {
       const mod = await loadModuleSafe('src/state/mode.ts');
       if (!mod || !mod.resolveMode) {
         t.skip('Pending implementation of src/state/mode.ts');
         return;
       }
-      assert.strictEqual(mod.resolveMode('corrupted_gibberish'), 'demo');
+      assert.strictEqual(mod.resolveMode('corrupted_gibberish'), 'live');
     });
 
     it('F13-T2-05: Live Mode Geolocation Permission Denied Fallback to City Search', async (t) => {

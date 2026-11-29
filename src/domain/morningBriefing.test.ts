@@ -48,4 +48,11 @@ describe('Morning Briefing Domain Engine', () => {
     expect(briefing.schoolAdvice).toContain('Outdoor school activities and playtime permitted');
     expect(briefing.checklist[0]).toContain('open windows');
   });
+
+  it('tightens school advice and checklist in Moderate AQI when household is vulnerable', () => {
+    const adult = generateMorningBriefing({ city: 'Mumbai', aqi: 130, category: 'Moderate', vulnerability: 'healthy_adult' });
+    const child = generateMorningBriefing({ city: 'Mumbai', aqi: 130, category: 'Moderate', vulnerability: 'child' });
+    expect(child.schoolAdvice).not.toBe(adult.schoolAdvice);
+    expect(child.checklist).not.toEqual(adult.checklist);
+  });
 });

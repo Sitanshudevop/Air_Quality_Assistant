@@ -30,7 +30,7 @@ export function ClearDataDialog({
     >
       <div className="space-y-4 pt-2">
         <p className="text-sm text-neutral-700 dark:text-neutral-300">
-          Are you sure? This action cannot be undone. Default demo settings will be restored.
+          Are you sure? This action cannot be undone. Default live settings will be restored.
         </p>
 
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">

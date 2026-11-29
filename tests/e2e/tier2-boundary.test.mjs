@@ -514,7 +514,7 @@ describe('Tier 2: Boundary & Corner Cases (M0 Scaffolding F1-F7 & Application Fe
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-forwarded-for': '198.51.100.10'
+            'x-vercel-forwarded-for': '198.51.100.10'
           },
           body: payload
         });

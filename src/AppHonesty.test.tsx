@@ -16,15 +16,11 @@ describe('App Data Honesty Suite', () => {
     } as Response);
   });
 
-  it('asserts that with no data in live mode, no AQI number, category, or window text is rendered in any tab', async () => {
+  it('asserts that default cold live mode renders no AQI number, category, or window text in any tab', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Switch from initial Demo mode to Live mode
-    const modeBtn = screen.getByRole('button', { name: /Current mode is/i });
-    await user.click(modeBtn);
-
-    // Today tab in Live mode with no data:
+    // Cold visit starts in Live mode with no data:
     expect(
       screen.getByText('Choose a city, use your location, or enter a reading to see live air quality')
     ).toBeInTheDocument();
@@ -59,8 +55,10 @@ describe('App Data Honesty Suite', () => {
     });
   });
 
-  it('shows demo banner and snapshot data in demo mode, and matches timestamp', () => {
+  it('shows demo banner and snapshot data when Demo mode is launched, and matches timestamp', async () => {
+    const user = userEvent.setup();
     render(<App />);
+    await user.click(screen.getByRole('button', { name: /Try the demo/i }));
 
     expect(screen.getByText(DEMO_BANNER_TEXT)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Delhi' })).toBeInTheDocument();
@@ -72,6 +70,7 @@ describe('App Data Honesty Suite', () => {
   it('switches demo cities, persona, and enters manual reading', async () => {
     const user = userEvent.setup();
     render(<App />);
+    await user.click(screen.getByRole('button', { name: /Try the demo/i }));
 
     await user.selectOptions(screen.getByLabelText(/Demo City/i), 'bengaluru');
     expect(screen.getByRole('heading', { name: 'Bengaluru' })).toBeInTheDocument();

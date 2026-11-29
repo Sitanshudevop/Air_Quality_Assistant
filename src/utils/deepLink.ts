@@ -1,6 +1,7 @@
 // Strictly allowlisted URL deep-linking parser and builder for tabs, personas, and community templates.
 import type { FeatureTabId } from '../components/layout/FeatureTabs.js';
 import type { DemoPersonaId } from '../constants/demo/types.js';
+import type { OperatingMode } from '../state/mode.js';
 
 /** Supported Community Kit preset template identifiers. */
 export type CommunityTemplateId = 'rwa' | 'school' | 'clinic';
@@ -10,7 +11,10 @@ export interface DeepLinkState {
   readonly tab?: FeatureTabId;
   readonly persona?: DemoPersonaId;
   readonly template?: CommunityTemplateId;
+  readonly mode?: OperatingMode;
 }
+
+const VALID_MODES = new Set<OperatingMode>(['live', 'demo']);
 
 const VALID_TABS = new Set<FeatureTabId>([
   'today',
@@ -36,6 +40,10 @@ export const COMMUNITY_TEMPLATE_DEFAULTS: Readonly<Record<CommunityTemplateId, s
   clinic: 'Neighborhood Health Clinic',
 };
 
+function pickAllowed<T extends string>(val: string | null, valid: ReadonlySet<T>): T | undefined {
+  return val && valid.has(val as T) ? (val as T) : undefined;
+}
+
 /**
  * Parses and validates URL query parameters against strict allowlists.
  * Invalid or unknown values are safely ignored without throwing.
@@ -47,14 +55,11 @@ export function parseDeepLinkParams(search: string): DeepLinkState {
   if (!search) return {};
   try {
     const params = new URLSearchParams(search);
-    const rawTab = params.get('tab') as FeatureTabId | null;
-    const rawPersona = params.get('persona') as DemoPersonaId | null;
-    const rawTemplate = params.get('template') as CommunityTemplateId | null;
-
     return {
-      tab: rawTab && VALID_TABS.has(rawTab) ? rawTab : undefined,
-      persona: rawPersona && VALID_PERSONAS.has(rawPersona) ? rawPersona : undefined,
-      template: rawTemplate && VALID_TEMPLATES.has(rawTemplate) ? rawTemplate : undefined,
+      tab: pickAllowed(params.get('tab'), VALID_TABS),
+      persona: pickAllowed(params.get('persona'), VALID_PERSONAS),
+      template: pickAllowed(params.get('template'), VALID_TEMPLATES),
+      mode: pickAllowed(params.get('mode'), VALID_MODES),
     };
   } catch {
     return {};
@@ -74,5 +79,6 @@ export function buildDeepLinkUrl(baseHref: string, state: DeepLinkState): string
   if (state.tab && VALID_TABS.has(state.tab)) url.searchParams.set('tab', state.tab);
   if (state.persona && VALID_PERSONAS.has(state.persona)) url.searchParams.set('persona', state.persona);
   if (state.template && VALID_TEMPLATES.has(state.template)) url.searchParams.set('template', state.template);
+  if (state.mode && VALID_MODES.has(state.mode)) url.searchParams.set('mode', state.mode);
   return url.toString();
 }

@@ -4,12 +4,16 @@ import { render, screen, act, fireEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import * as aiService from '../../services/ai.js';
+import { resetAiCallStatus, setAiCallStatus } from '../../services/aiStatus.js';
+import { clearAiTaskCache } from '../../services/aiTaskCache.js';
 import { IndoorView } from './IndoorView.js';
 import { clampCadrInputs } from './indoorData.js';
 
 describe('IndoorView & Subcomponents', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    resetAiCallStatus();
+    clearAiTaskCache();
   });
 
   afterEach(() => {
@@ -45,7 +49,7 @@ describe('IndoorView & Subcomponents', () => {
     });
 
     rerender(<IndoorView aqi={250} cityName="Lucknow" />);
-    await userEvent.click(screen.getByRole('button', { name: /Get AI Tips/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(screen.getByText('Run HEPA at 5 ACH')).toBeInTheDocument());
 
     await userEvent.click(screen.getByRole('button', { name: /DIY Corsi-Rosenthal/i }));
@@ -68,13 +72,25 @@ describe('IndoorView & Subcomponents', () => {
         profile={{ vulnerabilities: ['elderly'], hasPurifier: false, cookingFuel: 'biomass' }}
       />
     );
-    await userEvent.click(screen.getByRole('button', { name: /Get AI Tips/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(spy).toHaveBeenCalled());
     expect(spy.mock.calls[0]?.[0]?.context?.userPreferences).toEqual({
       vulnerability: 'elderly',
       hasPurifier: false,
       cookingFuel: 'biomass',
     });
+  });
+
+  it('auto-fetches indoor tips on mount when live AI is configured', async () => {
+    setAiCallStatus('live');
+    vi.spyOn(aiService, 'getAiResponse').mockResolvedValueOnce({
+      task: 'indoor-tips',
+      result: { tips: ['Auto-loaded HEPA advice'], urgency: 'high' },
+      provenance: { source: 'gemini', model: 'gemini-3.5-flash-lite', cached: false },
+    });
+    render(<IndoorView aqi={310} cityName="Delhi" />);
+    await waitFor(() => expect(screen.getByText('Auto-loaded HEPA advice')).toBeInTheDocument());
+    expect(screen.getByText('AI: live')).toBeInTheDocument();
   });
 
   it('counts down ventilation timer to expiration and passes axe audit', async () => {

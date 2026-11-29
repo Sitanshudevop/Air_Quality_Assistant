@@ -5,17 +5,21 @@ import { axe } from 'jest-axe';
 import { ProvenanceBadge } from './ProvenanceBadge.js';
 
 describe('ProvenanceBadge Component', () => {
-  it('renders Gemini live mode with model name and no retry button', () => {
+  it('renders AI: live badge with Refresh control and no Retry button on gemini success', () => {
+    const onRefresh = vi.fn();
     render(
       <ProvenanceBadge
-        provenance={{ source: 'gemini', model: 'gemini-2.5-flash', cached: false }}
-        onRetry={vi.fn()}
+        provenance={{ source: 'gemini', model: 'gemini-3.5-flash-lite', cached: false }}
+        onRetry={onRefresh}
       />
     );
     const status = screen.getByRole('status');
     expect(status).toHaveAttribute('aria-live', 'polite');
-    expect(screen.getByText('Gemini live (gemini-2.5-flash)')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /retry/i })).not.toBeInTheDocument();
+    expect(screen.getByText('AI: live')).toBeInTheDocument();
+    expect(screen.queryByText('Rule-based mode')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(onRefresh).toHaveBeenCalledTimes(1);
   });
 
   it('renders Rule-based mode with cached indicator and interactive Retry button', () => {
@@ -34,7 +38,7 @@ describe('ProvenanceBadge Component', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it('disables Retry button and announces loading state when isRetrying is true', () => {
+  it('shows polite Generating AI insight indicator without Retry or Rule-based mode while loading', () => {
     render(
       <ProvenanceBadge
         provenance={{ source: 'rules', model: 'rules-v1', cached: false }}
@@ -42,9 +46,9 @@ describe('ProvenanceBadge Component', () => {
         isRetrying
       />
     );
-    const btn = screen.getByRole('button', { name: 'Retrying...' });
-    expect(btn).toBeDisabled();
-    expect(btn).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByText('Generating AI insight...')).toBeInTheDocument();
+    expect(screen.queryByText('Rule-based mode')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Retry|Refresh/i })).not.toBeInTheDocument();
   });
 
   it('satisfies WCAG 2.2 AA automated accessibility rules in both modes', async () => {

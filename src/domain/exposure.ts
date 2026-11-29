@@ -52,6 +52,11 @@ function resolveCoefficients(params: ExposureParams): ResolvedCoefficients {
   };
 }
 
+/** Rounds finite numeric values to 2 decimals, falling back cleanly on non-finite overflow. */
+function roundTwo(value: number): number {
+  return Number.isFinite(value) ? Number(value.toFixed(2)) : 0;
+}
+
 /**
  * Calculates relative inhaled PM2.5 dose (ug), percentage change vs baseline, and uncertainty range.
  *
@@ -59,8 +64,8 @@ function resolveCoefficients(params: ExposureParams): ResolvedCoefficients {
  * @returns Exposure calculation result with non-medical caveat.
  */
 export function calculateRelativeDose(params: ExposureParams): ExposureResult {
-  const pm25 = Number.isFinite(params.pm25) ? Math.max(0, params.pm25) : 0;
-  const duration = Number.isFinite(params.durationMinutes) ? Math.max(0, params.durationMinutes) : 0;
+  const pm25 = Number.isFinite(params.pm25) ? Math.min(100_000, Math.max(0, params.pm25)) : 0;
+  const duration = Number.isFinite(params.durationMinutes) ? Math.min(525_600, Math.max(0, params.durationMinutes)) : 0;
   const coeff = resolveCoefficients(params);
 
   const dose = pm25 * coeff.vNom * duration * (1 - coeff.etaNom) * coeff.fNom * coeff.wNom;
@@ -70,13 +75,13 @@ export function calculateRelativeDose(params: ExposureParams): ExposureResult {
   const doseHigh = pm25 * coeff.vHigh * duration * (1 - coeff.etaLow) * coeff.fHigh * coeff.wHigh;
 
   let percentageChange = 0;
-  if (baselineDose > 0) {
+  if (Number.isFinite(baselineDose) && baselineDose > 0 && Number.isFinite(dose)) {
     percentageChange = Number((((dose - baselineDose) / baselineDose) * 100).toFixed(1));
   }
 
-  const roundedDose = Number(dose.toFixed(2));
-  const roundedBaseline = Number(baselineDose.toFixed(2));
-  const uRange: readonly [number, number] = [Number(doseLow.toFixed(2)), Number(doseHigh.toFixed(2))];
+  const roundedDose = roundTwo(dose);
+  const roundedBaseline = roundTwo(baselineDose);
+  const uRange: readonly [number, number] = [roundTwo(doseLow), roundTwo(doseHigh)];
 
   return {
     relativeDoseUg: roundedDose,

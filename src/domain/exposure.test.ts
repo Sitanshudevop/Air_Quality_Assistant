@@ -168,5 +168,30 @@ describe('Exposure Model Domain Module', () => {
       });
       expect(res.relativeDoseUg).toBeGreaterThan(0);
     });
+
+    it('guards against Number.MAX_VALUE and NaN/Infinity arithmetic overflow', () => {
+      const extreme = calculateRelativeDose({
+        pm25: Number.MAX_VALUE,
+        activity: 'heavy',
+        durationMinutes: 1e100,
+        microenvironment: 'outdoors',
+        maskType: 'none',
+      });
+      expect(Number.isFinite(extreme.relativeDoseUg)).toBe(true);
+      expect(Number.isFinite(extreme.baselineDoseUg)).toBe(true);
+      expect(Number.isFinite(extreme.percentageChange)).toBe(true);
+      expect(Number.isFinite(extreme.uncertaintyRangeUg[0])).toBe(true);
+      expect(Number.isFinite(extreme.uncertaintyRangeUg[1])).toBe(true);
+
+      const nonFinite = calculateRelativeDose({
+        pm25: Number.POSITIVE_INFINITY,
+        activity: 'light',
+        durationMinutes: Number.NaN,
+        microenvironment: 'outdoors',
+        maskType: 'n95',
+      });
+      expect(nonFinite.relativeDoseUg).toBe(0);
+      expect(nonFinite.percentageChange).toBe(0);
+    });
   });
 });

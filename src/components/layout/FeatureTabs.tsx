@@ -66,7 +66,7 @@ export function FeatureTabs({ activeTab, onSelectTab }: FeatureTabsProps): React
             tabIndex={selected ? 0 : -1}
             onClick={() => onSelectTab(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`px-3 py-2 min-h-[44px] sm:min-h-0 text-xs font-semibold rounded-lg border transition-colors focus:outline-none focus:ring-2 focus:ring-sky-500 ${
+            className={`px-3 py-2 min-h-[44px] sm:min-h-[28px] text-xs font-semibold rounded-lg border transition-colors focus:outline-none focus:ring-2 focus:ring-sky-500 ${
               selected
                 ? 'bg-sky-700 text-white border-sky-700 dark:bg-sky-500 dark:text-neutral-950'
                 : 'bg-white text-neutral-800 border-slate-400 hover:bg-neutral-100 dark:bg-neutral-900 dark:text-neutral-200 dark:border-neutral-600 dark:hover:bg-neutral-800'

@@ -121,7 +121,7 @@ export function ProfileFormFields({ formData, onChange }: ProfileFormFieldsProps
           type="checkbox"
           checked={formData.hasPurifier}
           onChange={(e) => onChange('hasPurifier', e.target.checked)}
-          className="w-4 h-4 rounded text-sky-600 focus:ring-sky-500"
+          className="w-6 h-6 rounded text-sky-600 focus:ring-sky-500"
         />
         <label htmlFor="field-purifier" className="text-xs font-semibold cursor-pointer">
           Owns Air Purifier

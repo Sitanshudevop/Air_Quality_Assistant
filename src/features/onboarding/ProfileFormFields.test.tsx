@@ -47,6 +47,8 @@ describe('ProfileFormFields Component', () => {
 
     // Owns Purifier
     const purifierCheckbox = screen.getByLabelText(/Owns Air Purifier/i);
+    expect(purifierCheckbox.className).toContain('w-6');
+    expect(purifierCheckbox.className).toContain('h-6');
     await user.click(purifierCheckbox);
     expect(handleChange).toHaveBeenCalledWith('hasPurifier', true);
   });

@@ -37,7 +37,7 @@ function LiveResultsStrip({ state }: { state: LiveLocationState }): ReactElement
               key={loc.id}
               type="button"
               onClick={() => state.onSelectLocation(loc)}
-              className="px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-full border border-slate-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-bento-ink dark:text-white font-semibold hover:bg-bento-lavender transition-colors shadow-sm"
+              className="px-3 py-1.5 min-h-[44px] sm:min-h-[28px] rounded-full border border-slate-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-bento-ink dark:text-white font-semibold hover:bg-bento-lavender transition-colors shadow-sm"
             >
               {loc.displayName}
             </button>

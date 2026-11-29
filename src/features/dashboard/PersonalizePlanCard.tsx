@@ -60,7 +60,7 @@ function HomeFields(props: { purifier: boolean; onToggle: () => void; fuel: stri
         </select>
       </div>
       <div className="flex items-center gap-2 pt-5">
-        <input id="plan-purifier-chk" type="checkbox" checked={props.purifier} onChange={props.onToggle} className="h-4 w-4 rounded border-neutral-300 text-teal-700 focus:ring-teal-600" />
+        <input id="plan-purifier-chk" type="checkbox" checked={props.purifier} onChange={props.onToggle} className="w-6 h-6 rounded border-neutral-300 text-teal-700 focus:ring-teal-600" />
         <label htmlFor="plan-purifier-chk" className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">Room HEPA Purifier Active</label>
       </div>
     </div>
@@ -102,7 +102,7 @@ export function PersonalizePlanCard({ onProfileUpdated, className = '' }: Person
               role="radio"
               aria-checked={segment === seg}
               onClick={() => setSegment(seg)}
-              className={`px-3 py-1 min-h-[44px] sm:min-h-0 font-semibold rounded-full capitalize transition-colors ${
+              className={`px-3 py-1 min-h-[44px] sm:min-h-[28px] font-semibold rounded-full capitalize transition-colors ${
                 segment === seg
                   ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow-sm'
                   : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
@@ -135,7 +135,7 @@ export function PersonalizePlanCard({ onProfileUpdated, className = '' }: Person
         <button
           type="button"
           onClick={handleSave}
-          className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] sm:min-h-0 rounded-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-semibold text-xs hover:bg-neutral-800 dark:hover:bg-neutral-200 focus:outline-none focus:ring-2 focus:ring-teal-600 transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] sm:min-h-[28px] rounded-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-semibold text-xs hover:bg-neutral-800 dark:hover:bg-neutral-200 focus:outline-none focus:ring-2 focus:ring-teal-600 transition-colors shadow-sm"
         >
           <span>Update my plan</span>
           <span aria-hidden="true">➔</span>

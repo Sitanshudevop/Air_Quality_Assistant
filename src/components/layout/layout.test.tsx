@@ -7,6 +7,7 @@ import { AppFooter } from './AppFooter.js';
 import { BottomNav } from './BottomNav.js';
 import { SaansLogo } from '../ui/SaansLogo.js';
 import { DemoBanner } from './DemoBanner.js';
+import { BentoHeader } from './BentoHeader.js';
 import { DEMO_BANNER_TEXT } from '../../state/mode.js';
 
 describe('Layout Components', () => {
@@ -65,6 +66,23 @@ describe('Layout Components', () => {
 
       expect(container.querySelector('img')).toBeNull();
       expect(container.querySelector('svg[viewBox="0 0 64 64"]')).toBeInTheDocument();
+    });
+  });
+
+  describe('BentoHeader', () => {
+    it('wraps header top row so heading retains minimum width on narrow mobile viewports', () => {
+      render(
+        <BentoHeader
+          mode="demo" onToggleMode={vi.fn()} cityName="Delhi" category="Severe"
+          searchQuery="" onSearchChange={vi.fn()} onSearchSubmit={vi.fn()} onUseLocation={vi.fn()}
+          onToggleTheme={vi.fn()} onOpenTour={vi.fn()} onOpenProfile={vi.fn()}
+        />
+      );
+      const heading = screen.getByRole('heading', { level: 1 });
+      const topRow = heading.closest('header')?.firstElementChild;
+      const titleGroup = topRow?.firstElementChild;
+      expect(topRow?.className).toContain('flex-wrap');
+      expect(titleGroup?.className).toContain('min-w-[160px]');
     });
   });
 });

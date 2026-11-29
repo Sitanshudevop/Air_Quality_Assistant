@@ -132,8 +132,8 @@ export function BentoHeader(props: BentoHeaderProps): ReactElement {
 
   return (
     <header className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 px-3.5 sm:px-6 pt-4 sm:pt-5 pb-3 sm:pb-4 min-w-0">
-      <div className="flex items-center justify-between gap-2 min-w-0">
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-[160px] flex-1">
           <SaansLogo className="w-9 h-9 md:hidden" />
           <GreetingText cityName={cityName} category={category} />
         </div>

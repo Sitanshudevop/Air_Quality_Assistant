@@ -85,7 +85,7 @@ export const PollutantCard = memo(function PollutantCard({ values, className = '
           type="button"
           aria-expanded={showDetails}
           onClick={() => setShowDetails((prev) => !prev)}
-          className="text-xs min-h-[44px] sm:min-h-0 px-2 inline-flex items-center text-teal-800 dark:text-teal-400 hover:underline font-semibold focus:outline-none focus:ring-1 focus:ring-teal-600 rounded"
+          className="text-xs min-h-[44px] sm:min-h-[28px] px-2 inline-flex items-center text-teal-800 dark:text-teal-400 hover:underline font-semibold focus:outline-none focus:ring-1 focus:ring-teal-600 rounded"
         >
           {showDetails ? 'Hide details' : 'Show details'}
         </button>

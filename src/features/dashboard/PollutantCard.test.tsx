@@ -36,6 +36,9 @@ describe('PollutantCard Component', () => {
     expect(screen.getByText('mg/m³')).toBeInTheDocument();
     const bars = container.querySelectorAll('[style*="width:"]');
     expect(bars[4]?.getAttribute('style')).toContain('width: 36%');
+    const detailsBtn = screen.getByRole('button', { name: /Show details/i });
+    expect(detailsBtn.className).toContain('sm:min-h-[28px]');
+    expect(detailsBtn.className).not.toContain('sm:min-h-0');
   });
 
   it('renders dashes for missing or undefined pollutant values gracefully', () => {

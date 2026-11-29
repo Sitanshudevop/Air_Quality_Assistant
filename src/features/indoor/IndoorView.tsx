@@ -79,7 +79,7 @@ function IndoorRoomTabs(props: {
             tabIndex={selected ? 0 : -1}
             onClick={() => props.onSelect(tab.id)}
             onKeyDown={(e) => props.onKeyDown(e, idx)}
-            className={`px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold rounded-md border focus:outline-none focus:ring-2 focus:ring-sky-500 ${
+            className={`px-3 py-1.5 min-h-[44px] sm:min-h-[28px] text-xs font-semibold rounded-md border focus:outline-none focus:ring-2 focus:ring-sky-500 ${
               selected ? 'bg-sky-700 text-white border-sky-700 dark:bg-sky-500 dark:text-neutral-950' : 'bg-white text-neutral-800 border-slate-400 dark:bg-neutral-900 dark:text-neutral-200 dark:border-neutral-600'
             }`}
           >
